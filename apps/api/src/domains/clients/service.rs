@@ -4,17 +4,36 @@ use uuid::Uuid;
 use crate::{
     domains::clients::{
         dtos::{CreateClientRequestDto, UpdateClientRequestDto},
-        models::Client,
+        models::{Client, ClientType},
         repository::Repository,
     },
+    domains::users::dtos::UserResponseDto,
     response::{AppError, AppResult},
 };
+use std::collections::HashMap;
 
 pub struct Service;
 
 impl Service {
     pub async fn list_clients(pool: &PgPool) -> AppResult<Vec<Client>> {
         Repository::find_all(pool).await
+    }
+
+    pub async fn get_oldest_client_users(
+        pool: &PgPool,
+        clients: &[Client],
+    ) -> AppResult<HashMap<Uuid, UserResponseDto>> {
+        let client_ids: Vec<Uuid> = clients
+            .iter()
+            .filter(|client| client.client_type == ClientType::Individual)
+            .map(|client| client.id)
+            .collect();
+
+        if client_ids.is_empty() {
+            return Ok(HashMap::new());
+        }
+
+        Repository::find_oldest_users_by_client_ids(pool, &client_ids).await
     }
 
     pub async fn get_client_by_id(pool: &PgPool, id: Uuid) -> AppResult<Client> {

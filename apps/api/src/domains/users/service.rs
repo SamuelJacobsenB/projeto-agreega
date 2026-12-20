@@ -13,6 +13,10 @@ impl Service {
         Repository::find_all(pool).await
     }
 
+    pub async fn get_users_by_client(pool: &PgPool, client_id: Uuid) -> AppResult<Vec<User>> {
+        Repository::find_by_client_id(pool, client_id).await
+    }
+
     pub async fn get_staff_users(pool: &PgPool) -> AppResult<Vec<User>> {
         Repository::find_staff(pool).await
     }

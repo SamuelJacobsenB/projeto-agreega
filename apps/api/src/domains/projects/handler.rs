@@ -30,11 +30,25 @@ impl Handler {
         ))
     }
 
+    pub async fn list_my_projects(
+        State(state): State<AppState>,
+        AuthUser { id: user_id, role }: AuthUser,
+    ) -> ApiResult<Vec<ProjectResponseDto>> {
+        let projects = Service::list_accessible_projects(&state.pool, user_id, role).await?;
+        let project_dtos = projects.into_iter().map(ProjectResponseDto::from).collect();
+
+        Ok((
+            StatusCode::OK,
+            ApiResponse::success("Projetos encontrados.", Some(project_dtos)),
+        ))
+    }
+
     pub async fn get_project_by_id(
         State(state): State<AppState>,
+        AuthUser { id: user_id, role }: AuthUser,
         Path(id): Path<Uuid>,
     ) -> ApiResult<ProjectResponseDto> {
-        let project = Service::get_project_by_id(&state.pool, id).await?;
+        let project = Service::get_accessible_project_by_id(&state.pool, id, user_id, role).await?;
 
         Ok((
             StatusCode::OK,

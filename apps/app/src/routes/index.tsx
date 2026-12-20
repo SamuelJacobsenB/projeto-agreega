@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import {
@@ -6,10 +7,31 @@ import {
   RequestPasswordResetPage,
 } from "@/features/auth";
 import { DashboardPage } from "@/features/dashboard";
-import { AppLayout, AuthLayout } from "@/layouts";
+import { AcceptInvitationPage } from "@/features/invitations/pages";
+import type { UserRole } from "@/features/users";
+import { AppLayout, AuthLayout, LoadingPage } from "@/layouts";
 
-import { ProtectedRoute } from "./guards/ProtectedRoute";
+import {
+  ClientDetailsPage,
+  CreateClientFormPage,
+} from "@/features/clients/pages";
+import { ProtectedRoute, RoleRoute } from "./guards";
+import {
+  AuditPage,
+  ClientsPage,
+  MessagesPage,
+  NotificationsPage,
+  ProjectDetailsPage,
+  ProjectsPage,
+  UsersPage,
+} from "./lazy-pages";
 import { paths } from "./paths";
+
+const staffRoles: UserRole[] = ["admin", "engineer", "architect", "technical"];
+
+const withSuspense = (element: React.ReactNode) => (
+  <Suspense fallback={<LoadingPage />}>{element}</Suspense>
+);
 
 export const router = createBrowserRouter([
   {
@@ -31,6 +53,10 @@ export const router = createBrowserRouter([
         path: paths.auth.confirmPasswordReset,
         element: <ConfirmPasswordResetPage />,
       },
+      {
+        path: paths.auth.acceptInvitation,
+        element: <AcceptInvitationPage />,
+      },
     ],
   },
   {
@@ -42,6 +68,62 @@ export const router = createBrowserRouter([
           {
             path: paths.app.dashboard,
             element: <DashboardPage />,
+          },
+          {
+            path: paths.app.projects.main,
+            element: withSuspense(<ProjectsPage />),
+          },
+          {
+            path: paths.app.projects.details,
+            element: withSuspense(<ProjectDetailsPage />),
+          },
+          {
+            path: paths.app.messages,
+            element: withSuspense(<MessagesPage />),
+          },
+          {
+            path: paths.app.notifications,
+            element: withSuspense(<NotificationsPage />),
+          },
+          {
+            path: paths.app.clients.main,
+            element: (
+              <RoleRoute allowedRoles={staffRoles}>
+                {withSuspense(<ClientsPage />)}
+              </RoleRoute>
+            ),
+          },
+          {
+            path: paths.app.clients.new,
+            element: (
+              <RoleRoute allowedRoles={staffRoles}>
+                {withSuspense(<CreateClientFormPage />)}
+              </RoleRoute>
+            ),
+          },
+          {
+            path: paths.app.clients.details,
+            element: (
+              <RoleRoute allowedRoles={staffRoles}>
+                {withSuspense(<ClientDetailsPage />)}
+              </RoleRoute>
+            ),
+          },
+          {
+            path: paths.app.users.main,
+            element: (
+              <RoleRoute allowedRoles={staffRoles}>
+                {withSuspense(<UsersPage />)}
+              </RoleRoute>
+            ),
+          },
+          {
+            path: paths.app.audit,
+            element: (
+              <RoleRoute allowedRoles={["admin"]}>
+                {withSuspense(<AuditPage />)}
+              </RoleRoute>
+            ),
           },
         ],
       },

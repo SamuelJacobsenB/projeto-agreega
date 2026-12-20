@@ -4,6 +4,7 @@ use uuid::Uuid;
 use validator::Validate;
 
 use crate::domains::clients::models::ClientType;
+use crate::domains::users::dtos::UserResponseDto;
 
 #[derive(Debug, Deserialize, Validate)]
 #[validate(schema(function = "crate::validation::validate_client_type"))]
@@ -89,4 +90,5 @@ pub struct ClientResponseDto {
     pub state: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    pub user: Option<UserResponseDto>,
 }

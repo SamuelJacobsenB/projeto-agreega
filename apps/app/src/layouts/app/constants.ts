@@ -1,6 +1,7 @@
 import {
   FolderKanban,
   LayoutDashboard,
+  Bell,
   MessageSquare,
   ShieldCheck,
   Users,
@@ -36,6 +37,12 @@ const messages: NavigationItem = {
   icon: MessageSquare,
 };
 
+const notifications: NavigationItem = {
+  label: "Notificações",
+  href: "/notificacoes",
+  icon: Bell,
+};
+
 const clients: NavigationItem = {
   label: "Clientes",
   href: "/clientes",
@@ -54,10 +61,17 @@ const audit: NavigationItem = {
   icon: ShieldCheck,
 };
 
-const staffNavigation: NavigationItem[] = [dashboard, projects, messages];
+const staffNavigation: NavigationItem[] = [
+  dashboard,
+  projects,
+  messages,
+  notifications,
+  clients,
+  users,
+];
 
 export const navigation: Record<UserRole, NavigationItem[]> = {
-  client: [dashboard, projects, messages],
+  client: [dashboard, projects, messages, notifications],
 
   engineer: staffNavigation,
 
@@ -65,5 +79,5 @@ export const navigation: Record<UserRole, NavigationItem[]> = {
 
   technical: staffNavigation,
 
-  admin: [...staffNavigation, clients, users, audit],
+  admin: [...staffNavigation, audit],
 };

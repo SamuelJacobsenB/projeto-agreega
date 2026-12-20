@@ -20,6 +20,16 @@ impl Repository {
             .map_err(|_| AppError::Database("Falha ao buscar projetos nos dados.".to_string()))
     }
 
+    pub async fn find_by_client_id(pool: &PgPool, client_id: Uuid) -> AppResult<Vec<Project>> {
+        sqlx::query_as::<_, Project>(
+            "SELECT * FROM projects WHERE client_id = $1 ORDER BY created_at DESC",
+        )
+        .bind(client_id)
+        .fetch_all(pool)
+        .await
+        .map_err(|_| AppError::Database("Falha ao buscar projetos nos dados.".to_string()))
+    }
+
     pub async fn find_by_id(pool: &PgPool, id: Uuid) -> AppResult<Option<Project>> {
         sqlx::query_as::<_, Project>(
             r#"

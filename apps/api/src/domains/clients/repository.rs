@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -7,6 +9,7 @@ use crate::{
         dtos::{CreateClientRequestDto, UpdateClientRequestDto},
         models::Client,
     },
+    domains::users::dtos::UserResponseDto,
     response::{AppError, AppResult},
 };
 
@@ -75,6 +78,47 @@ impl Repository {
         .fetch_all(pool)
         .await
         .map_err(|_| AppError::Database("Falha ao buscar clientes nos dados.".to_string()))
+    }
+
+    pub async fn find_oldest_users_by_client_ids(
+        pool: &PgPool,
+        client_ids: &[Uuid],
+    ) -> AppResult<HashMap<Uuid, UserResponseDto>> {
+        let users = sqlx::query_as::<_, UserResponseDto>(
+            r#"
+            SELECT DISTINCT ON (u.client_id)
+                u.id,
+                u.name,
+                u.email,
+                u.phone,
+                u.cpf,
+                u.role,
+                u.client_id,
+                u.avatar_file_id,
+                u.created_at,
+                u.updated_at
+            FROM users u
+            JOIN clients c ON c.id = u.client_id
+            WHERE u.client_id = ANY($1)
+                AND u.role = 'client'
+                AND c.client_type = 'individual'
+            ORDER BY u.client_id, u.created_at ASC, u.id ASC
+            "#,
+        )
+        .bind(client_ids)
+        .fetch_all(pool)
+        .await
+        .map_err(|_| AppError::Database("Falha ao buscar usuários dos clientes.".to_string()))?;
+
+        users
+            .into_iter()
+            .try_fold(HashMap::new(), |mut users, user| {
+                let client_id = user.client_id.ok_or_else(|| {
+                    AppError::Database("Usuário encontrado sem cliente vinculado.".to_string())
+                })?;
+                users.insert(client_id, user);
+                Ok(users)
+            })
     }
 
     pub async fn find_by_id(pool: &PgPool, id: Uuid) -> AppResult<Option<Client>> {

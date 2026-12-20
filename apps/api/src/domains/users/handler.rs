@@ -29,6 +29,21 @@ impl Handler {
         ))
     }
 
+    pub async fn get_users_by_client(
+        State(state): State<AppState>,
+        Path(client_id): Path<Uuid>,
+    ) -> ApiResult<Vec<UserResponseDto>> {
+        let users = Service::get_users_by_client(&state.pool, client_id).await?;
+
+        let user_dtos: Vec<UserResponseDto> =
+            users.into_iter().map(UserResponseDto::from).collect();
+
+        Ok((
+            StatusCode::OK,
+            ApiResponse::success("Usuários buscados com sucesso.", Some(user_dtos)),
+        ))
+    }
+
     pub async fn get_staff_users(State(state): State<AppState>) -> ApiResult<Vec<UserResponseDto>> {
         let users = Service::get_staff_users(&state.pool).await?;
 

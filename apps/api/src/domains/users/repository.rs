@@ -22,6 +22,22 @@ impl Repository {
         .map_err(|_| AppError::Database("Falha ao buscar usuários nos dados".to_string()))
     }
 
+    pub async fn find_by_client_id(pool: &PgPool, client_id: Uuid) -> AppResult<Vec<User>> {
+        sqlx::query_as::<_, User>(
+            r#"
+                SELECT *
+                FROM users
+                WHERE client_id = $1
+            "#,
+        )
+        .bind(client_id)
+        .fetch_all(pool)
+        .await
+        .map_err(|_| {
+            AppError::Database("Falha ao buscar usuários do cliente nos dados".to_string())
+        })
+    }
+
     pub async fn find_staff(pool: &PgPool) -> AppResult<Vec<User>> {
         sqlx::query_as::<_, User>(
             r#"

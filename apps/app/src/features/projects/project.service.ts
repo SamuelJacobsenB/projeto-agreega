@@ -3,7 +3,7 @@ import { api, apiRequest } from "@/api";
 import type { CreateProjectDto, Project, UpdateProjectDto } from "./types";
 
 export const projectService = {
-  list: () => apiRequest<Project[]>(api.get("/projects")),
+  list: () => apiRequest<Project[]>(api.get("/projects/me")),
 
   getById: (id: string) => apiRequest<Project>(api.get(`/projects/${id}`)),
 

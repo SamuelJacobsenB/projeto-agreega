@@ -21,9 +21,11 @@ export function useCreateInvitation() {
 }
 
 export function useAcceptInvitation() {
-  return useMutation({
+  const { mutateAsync: acceptInvitation, isPending } = useMutation({
     mutationFn: (dto: AcceptInvitationDto) => invitationService.accept(dto),
   });
+
+  return { acceptInvitation, isPending };
 }
 
 export function useDeleteInvitation() {

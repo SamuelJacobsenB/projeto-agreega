@@ -1,5 +1,6 @@
 import type { z } from "zod";
 
+import type { User } from "@/features/users";
 import type { createClientSchema, updateClientSchema } from "../schemas";
 
 export type ClientType = "individual" | "company";
@@ -16,6 +17,8 @@ export type Client = {
   state: string | null;
   created_at: string;
   updated_at: string;
+
+  user: User | null;
 };
 
 export type CreateClientDto = z.infer<typeof createClientSchema>;

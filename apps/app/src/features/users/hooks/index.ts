@@ -1,15 +1,33 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { userService } from "../user.service";
 import { userQueryKeys } from "../query-keys";
 import type { UpdateUserDto } from "../types";
+import { userService } from "../user.service";
 
 export function useMyUser() {
-  return useQuery({ queryKey: userQueryKeys.mine(), queryFn: userService.getMine });
+  return useQuery({
+    queryKey: userQueryKeys.mine(),
+    queryFn: userService.getMine,
+  });
 }
 
 export function useUsers() {
-  return useQuery({ queryKey: userQueryKeys.lists(), queryFn: userService.list });
+  return useQuery({
+    queryKey: userQueryKeys.lists(),
+    queryFn: userService.list,
+  });
+}
+
+export function useUsersByClient(clientId: string) {
+  const query = useQuery({
+    queryKey: userQueryKeys.byClient(clientId),
+    queryFn: () => userService.listByClient(clientId),
+    enabled: Boolean(clientId),
+  });
+
+  return {
+    users: query.data?.data ?? [],
+  };
 }
 
 export function useUser(id: string) {
@@ -37,6 +55,7 @@ export function useDeleteUser() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: userService.delete,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: userQueryKeys.all }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: userQueryKeys.all }),
   });
 }

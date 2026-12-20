@@ -3,7 +3,7 @@ use std::net::SocketAddr;
 use agreega_api::{
     app::{AppState, router::create_router},
     config::Config,
-    dev::create_admin_user,
+    dev::{create_admin_user, seed_demo_data},
     infrastructure::{db::connection::create_pool, email::EmailService},
 };
 use tracing::Level;
@@ -29,6 +29,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     if &config.app_env == "dev" {
         create_admin_user(&pool).await?;
+        seed_demo_data(&pool).await?;
     }
 
     let state = AppState {

@@ -17,7 +17,7 @@ pub struct UpdateUserRequestDto {
     pub cpf: Option<String>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, sqlx::FromRow)]
 pub struct UserResponseDto {
     pub id: Uuid,
     pub name: String,

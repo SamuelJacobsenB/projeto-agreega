@@ -1,7 +1,12 @@
 import type { ButtonHTMLAttributes } from "react";
 
 type ButtonVariant =
-  "default" | "secondary" | "outline" | "ghost" | "destructive";
+  | "default"
+  | "secondary"
+  | "outline"
+  | "ghost"
+  | "destructive"
+  | "ghost_destructive";
 
 type ButtonSize = "sm" | "md" | "lg";
 
@@ -31,10 +36,13 @@ const variants: Record<ButtonVariant, string> = {
     bg-destructive text-destructive-foreground
     hover:bg-destructive/90
   `,
+  ghost_destructive: `
+    text-foreground hover:bg-destructive/10 hover:text-destructive
+  `,
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-xs",
+  sm: "px-3 py-1.5 !text-xs",
   md: "px-4 py-2.5 text-sm",
   lg: "px-6 py-3 text-base",
 };

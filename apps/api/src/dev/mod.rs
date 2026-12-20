@@ -1,3 +1,7 @@
+mod seed;
+
+pub use seed::seed_demo_data;
+
 use sqlx::PgPool;
 use uuid::Uuid;
 

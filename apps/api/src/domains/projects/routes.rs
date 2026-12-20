@@ -11,7 +11,9 @@ pub fn public_routes() -> Router<AppState> {
 }
 
 pub fn authenticated_routes() -> Router<AppState> {
-    Router::new().route("/{id}", get(Handler::get_project_by_id))
+    Router::new()
+        .route("/me", get(Handler::list_my_projects))
+        .route("/{id}", get(Handler::get_project_by_id))
 }
 
 pub fn staff_routes() -> Router<AppState> {

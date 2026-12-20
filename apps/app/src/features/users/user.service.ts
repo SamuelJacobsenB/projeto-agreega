@@ -7,6 +7,9 @@ export const userService = {
 
   list: () => apiRequest<User[]>(api.get("/users")),
 
+  listByClient: (clientId: string) =>
+    apiRequest<User[]>(api.get(`/users/client/${clientId}`)),
+
   getById: (id: string) => apiRequest<User>(api.get(`/users/${id}`)),
 
   update: (id: string, dto: UpdateUserDto) =>
