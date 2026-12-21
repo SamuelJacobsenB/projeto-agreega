@@ -11,4 +11,11 @@ export type AuditLog = {
   metadata: unknown;
   created_at: string;
 };
+
 export type AuditLogQuery = z.infer<typeof auditLogQuerySchema>;
+
+export type AuditFiltersData = {
+  entity: string;
+  action: string;
+  userId: string;
+};
