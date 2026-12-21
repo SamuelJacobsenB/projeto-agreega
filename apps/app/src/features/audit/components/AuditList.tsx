@@ -7,7 +7,6 @@ type Props = {
   entries: AuditLog[];
   isLoading: boolean;
   error: unknown;
-  hasResponse: boolean;
   onRetry: () => void;
   cursor: {
     before_created_at: string;
@@ -22,7 +21,6 @@ export function AuditList({
   entries,
   isLoading,
   error,
-  hasResponse,
   onRetry,
   cursor,
   hasOlderEntries,
@@ -37,7 +35,7 @@ export function AuditList({
         <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           <Loader />
         </div>
-      ) : error || !hasResponse ? (
+      ) : error ? (
         <div className="rounded-xl border border-border bg-card p-8 text-center">
           <p className="text-sm font-medium">
             Não foi possível carregar os registros.

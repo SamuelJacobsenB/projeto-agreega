@@ -24,7 +24,7 @@ export function AuditPage() {
   } | null>(null);
 
   const {
-    data: response,
+    auditLogs: entries,
     isLoading,
     error,
     refetch,
@@ -33,8 +33,6 @@ export function AuditPage() {
     limit: 100,
     ...cursor,
   });
-
-  const entries = response?.data ?? [];
 
   const actions = [...new Set(entries.map((entry) => entry.action))];
 
@@ -71,7 +69,6 @@ export function AuditPage() {
         entries={filteredEntries}
         isLoading={isLoading}
         error={error}
-        hasResponse={!!response?.data}
         onRetry={() => void refetch()}
         cursor={cursor}
         hasOlderEntries={entries.length === 100}

@@ -1,151 +1,126 @@
 import { useState } from "react";
 
-import { Button } from "@/components";
-import { useToast } from "@/hooks";
-import { getApiError } from "@/lib";
-import {
-  useDeleteNotification,
-  useNotifications,
-  useUpdateNotificationReadState,
-} from "../hooks";
+import { PageHeader } from "@/components";
+import { NotificationCard } from "../components/NotificationCard";
 import type { Notification } from "../types";
 
-const pageSize = 30;
+// Dados temporários
+const mockNotifications: Notification[] = [
+  {
+    id: "1",
+    user_id: "user-1",
+    title: "Nova mensagem recebida",
+    message:
+      "Carlos Mendes enviou uma mensagem sobre o andamento do projeto Residencial Horizonte.",
+    notification_type: "message",
+    read_at: null,
+    created_at: "2026-12-21T10:30:00Z",
+  },
+  {
+    id: "2",
+    user_id: "user-1",
+    title: "Nova tarefa atribuída",
+    message:
+      "Você foi designado para revisar o projeto estrutural do Edifício Solar.",
+    notification_type: "task",
+    read_at: null,
+    created_at: "2026-12-21T09:15:00Z",
+  },
+  {
+    id: "3",
+    user_id: "user-1",
+    title: "Documento atualizado",
+    message:
+      "O documento 'Planta Baixa - Pavimento Térreo' foi atualizado por Ana Oliveira.",
+    notification_type: "document",
+    read_at: "2026-12-20T15:00:00Z",
+    created_at: "2026-12-20T14:45:00Z",
+  },
+  {
+    id: "4",
+    user_id: "user-1",
+    title: "Pagamento recebido",
+    message:
+      "O pagamento de R$ 2.500,00 referente ao projeto Residencial Horizonte foi confirmado.",
+    notification_type: "payment",
+    read_at: null,
+    created_at: "2026-12-20T11:20:00Z",
+  },
+  {
+    id: "5",
+    user_id: "user-1",
+    title: "Prazo de tarefa próximo",
+    message:
+      "A tarefa 'Finalizar orçamento da obra' vence amanhã. Não se esqueça de concluir as etapas pendentes.",
+    notification_type: "task",
+    read_at: "2026-12-19T16:00:00Z",
+    created_at: "2026-12-19T15:30:00Z",
+  },
+  {
+    id: "6",
+    user_id: "user-1",
+    title: "Novo documento compartilhado",
+    message:
+      "Mariana Costa compartilhou o documento 'Relatório de Visita Técnica' com você.",
+    notification_type: "document",
+    read_at: null,
+    created_at: "2026-12-18T13:00:00Z",
+  },
+];
 
 export function NotificationsPage() {
-  const [offset, setOffset] = useState(0);
-  const {
-    data: response,
-    isLoading,
-    error,
-    refetch,
-  } = useNotifications({ limit: pageSize, offset });
-  const updateRead = useUpdateNotificationReadState();
-  const deleteNotification = useDeleteNotification();
-  const { notify } = useToast();
+  const [notifications, setNotifications] = useState(mockNotifications);
 
-  async function mark(notification: Notification) {
-    try {
-      await updateRead.mutateAsync({
-        id: notification.id,
-        read: !notification.read_at,
-      });
-    } catch (error) {
-      notify.error(getApiError(error).message);
-    }
+  const sortedNotifications = [...notifications].sort((a, b) => {
+    if (!a.read_at && b.read_at) return -1;
+    if (a.read_at && !b.read_at) return 1;
+
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
+
+  function mark(notification: Notification) {
+    setNotifications((current) =>
+      current.map((item) =>
+        item.id === notification.id
+          ? {
+              ...item,
+              read_at: item.read_at ? null : new Date().toISOString(),
+            }
+          : item,
+      ),
+    );
   }
 
-  async function remove(notification: Notification) {
-    try {
-      await deleteNotification.mutateAsync(notification.id);
-      notify.success("Notificação removida.");
-    } catch (error) {
-      notify.error(getApiError(error).message);
-    }
+  function remove(notification: Notification) {
+    setNotifications((current) =>
+      current.filter((item) => item.id !== notification.id),
+    );
   }
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">
-          Atualizações
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold">Notificações</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Acompanhe mensagens, tarefas, documentos e pagamentos.
-        </p>
-      </header>
+      <PageHeader
+        title="Notificações"
+        description="Acompanhe mensagens, tarefas, documentos e pagamentos."
+      />
 
-      {isLoading ? (
-        <p className="text-sm text-muted-foreground">
-          Carregando notificações...
-        </p>
-      ) : error || !response?.data ? (
-        <div className="rounded-2xl border border-border bg-card p-8 text-center">
-          <p className="font-medium">
-            Não foi possível carregar as notificações.
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-4"
-            onClick={() => void refetch()}
-          >
-            Tentar novamente
-          </Button>
-        </div>
-      ) : response.data.length === 0 ? (
+      {notifications.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
           Você está em dia. Nenhuma notificação encontrada.
         </p>
       ) : (
-        <>
-          <div className="space-y-3">
-            {response.data.map((notification) => (
-              <article
-                key={notification.id}
-                className={`flex flex-wrap items-start justify-between gap-4 rounded-2xl border p-5 ${notification.read_at ? "border-border bg-card" : "border-primary/30 bg-primary/5"}`}
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-semibold">{notification.title}</h2>
-                    <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground capitalize">
-                      {notification.notification_type.replaceAll("_", " ")}
-                    </span>
-                    {!notification.read_at && (
-                      <span
-                        className="size-2 rounded-full bg-primary"
-                        aria-label="Não lida"
-                      />
-                    )}
-                  </div>
-                  <p className="mt-2 text-sm whitespace-pre-wrap text-muted-foreground">
-                    {notification.message}
-                  </p>
-                  <time className="mt-3 block text-xs text-muted-foreground">
-                    {new Date(notification.created_at).toLocaleString("pt-BR")}
-                  </time>
-                </div>
-                <div className="flex shrink-0 gap-3 text-xs font-medium">
-                  <button
-                    type="button"
-                    onClick={() => void mark(notification)}
-                    disabled={updateRead.isPending}
-                    className="text-primary hover:underline"
-                  >
-                    {notification.read_at ? "Marcar não lida" : "Marcar lida"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void remove(notification)}
-                    disabled={deleteNotification.isPending}
-                    className="text-destructive hover:underline"
-                  >
-                    Excluir
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="flex justify-between">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={offset === 0}
-              onClick={() => setOffset(Math.max(0, offset - pageSize))}
-            >
-              Mais recentes
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={response.data.length < pageSize}
-              onClick={() => setOffset(offset + pageSize)}
-            >
-              Mais antigas
-            </Button>
-          </div>
-        </>
+        <div className="space-y-3">
+          {sortedNotifications.map((notification) => (
+            <NotificationCard
+              key={notification.id}
+              notification={notification}
+              isUpdateReadPending={false}
+              isDeletePending={false}
+              onMark={mark}
+              onRemove={remove}
+            />
+          ))}
+        </div>
       )}
     </div>
   );
