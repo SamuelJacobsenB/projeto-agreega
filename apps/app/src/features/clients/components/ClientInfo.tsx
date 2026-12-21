@@ -1,8 +1,8 @@
-import { InfoField } from "./InfoField";
-
 import { formatCnpj, formatPhone } from "@/lib/formatters";
 
 import type { Client } from "../types";
+
+import { InfoField } from "./InfoField";
 
 type Props = {
   client: Client;

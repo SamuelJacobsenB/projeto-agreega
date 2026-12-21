@@ -5,19 +5,23 @@ import { invitationQueryKeys } from "../query-keys";
 import type { AcceptInvitationDto, CreateInvitationDto } from "../types";
 
 export function useInvitations() {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: invitationQueryKeys.list(),
     queryFn: invitationService.list,
   });
+
+  return { invitations: data?.data || [], ...query };
 }
 
 export function useCreateInvitation() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutateAsync, ...query } = useMutation({
     mutationFn: (dto: CreateInvitationDto) => invitationService.create(dto),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: invitationQueryKeys.all }),
   });
+
+  return { createInvitation: mutateAsync, ...query };
 }
 
 export function useAcceptInvitation() {
@@ -30,9 +34,11 @@ export function useAcceptInvitation() {
 
 export function useDeleteInvitation() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutateAsync, ...query } = useMutation({
     mutationFn: invitationService.delete,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: invitationQueryKeys.all }),
   });
+
+  return { deleteInvitation: mutateAsync, ...query };
 }

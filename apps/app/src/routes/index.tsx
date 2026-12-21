@@ -23,6 +23,7 @@ import {
   NotificationsPage,
   ProjectDetailsPage,
   ProjectsPage,
+  UserDetailsPage,
   UsersPage,
 } from "./lazy-pages";
 import { paths } from "./paths";
@@ -114,6 +115,14 @@ export const router = createBrowserRouter([
             element: (
               <RoleRoute allowedRoles={staffRoles}>
                 {withSuspense(<UsersPage />)}
+              </RoleRoute>
+            ),
+          },
+          {
+            path: paths.app.users.details,
+            element: (
+              <RoleRoute allowedRoles={staffRoles}>
+                {withSuspense(<UserDetailsPage />)}
               </RoleRoute>
             ),
           },

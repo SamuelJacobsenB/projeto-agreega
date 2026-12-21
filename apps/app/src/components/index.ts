@@ -8,4 +8,5 @@ export * from "./Loader";
 export * from "./Modal";
 export * from "./PageHeader";
 export * from "./SearchBar";
+export * from "./Select";
 export * from "./Toast";

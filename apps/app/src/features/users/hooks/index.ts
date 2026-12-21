@@ -12,10 +12,12 @@ export function useMyUser() {
 }
 
 export function useUsers() {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: userQueryKeys.lists(),
     queryFn: userService.list,
   });
+
+  return { users: data?.data ?? [], ...query };
 }
 
 export function useUsersByClient(clientId: string) {
@@ -31,16 +33,18 @@ export function useUsersByClient(clientId: string) {
 }
 
 export function useUser(id: string) {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: userQueryKeys.detail(id),
     queryFn: () => userService.getById(id),
     enabled: Boolean(id),
   });
+
+  return { user: data?.data, ...query };
 }
 
 export function useUpdateUser() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutateAsync, ...query } = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: UpdateUserDto }) =>
       userService.update(id, dto),
     onSuccess: (_response, { id }) => {
@@ -49,6 +53,8 @@ export function useUpdateUser() {
       queryClient.invalidateQueries({ queryKey: userQueryKeys.mine() });
     },
   });
+
+  return { updateUser: mutateAsync, ...query };
 }
 
 export function useDeleteUser() {

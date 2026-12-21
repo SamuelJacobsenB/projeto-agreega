@@ -35,3 +35,8 @@ export const UsersPage = lazy(() =>
     default: module.UsersPage,
   })),
 );
+export const UserDetailsPage = lazy(() =>
+  import("@/features/users/pages").then((module) => ({
+    default: module.UserDetailsPage,
+  })),
+);

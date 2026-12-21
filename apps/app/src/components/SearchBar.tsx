@@ -23,7 +23,7 @@ export function SearchBar({
         type="search"
         onChange={(event) => onChange(event.target.value.trim().toLowerCase())}
         placeholder={placeholder}
-        className="h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+        className="h-10 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
       />
 
       <label
