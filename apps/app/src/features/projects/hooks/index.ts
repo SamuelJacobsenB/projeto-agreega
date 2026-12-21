@@ -3,27 +3,31 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { dashboardQueryKeys } from "@/features/dashboard/query-keys";
 
 import { projectService } from "../project.service";
-import type { CreateProjectDto, UpdateProjectDto } from "../types";
 import { projectQueryKeys } from "../query-keys";
+import type { CreateProjectDto, UpdateProjectDto } from "../types";
 
 export function useProjects() {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: projectQueryKeys.lists(),
     queryFn: projectService.list,
   });
+
+  return { projects: data?.data || [], ...query };
 }
 
 export function useProject(id: string) {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: projectQueryKeys.detail(id),
     queryFn: () => projectService.getById(id),
     enabled: Boolean(id),
   });
+
+  return { project: data?.data, ...query };
 }
 
 export function useCreateProject() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutateAsync, ...query } = useMutation({
     mutationFn: (dto: CreateProjectDto) => projectService.create(dto),
     onSuccess: () =>
       Promise.all([
@@ -31,6 +35,8 @@ export function useCreateProject() {
         queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all }),
       ]),
   });
+
+  return { createProject: mutateAsync, ...query };
 }
 
 export function useUpdateProject() {

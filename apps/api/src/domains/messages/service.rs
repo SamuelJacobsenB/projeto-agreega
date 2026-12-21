@@ -5,7 +5,7 @@ use crate::{
     domains::{
         messages::{
             dtos::{CreateMessageRequestDto, UpdateMessageContentRequestDto},
-            models::Message,
+            models::{Message, MessageWithSender},
             repository::Repository,
         },
         projects::authorization::authorize_project_access,
@@ -22,7 +22,7 @@ impl Service {
         project_id: Uuid,
         user_id: Uuid,
         role: UserRole,
-    ) -> AppResult<Vec<Message>> {
+    ) -> AppResult<Vec<MessageWithSender>> {
         authorize_project_access(pool, project_id, user_id, role).await?;
         Repository::find_by_project_id(pool, project_id).await
     }
@@ -32,7 +32,7 @@ impl Service {
         dto: &CreateMessageRequestDto,
         user_id: Uuid,
         role: UserRole,
-    ) -> AppResult<Message> {
+    ) -> AppResult<MessageWithSender> {
         authorize_project_access(pool, dto.project_id, user_id, role).await?;
         Repository::create(pool, dto, user_id).await
     }
@@ -43,7 +43,7 @@ impl Service {
         dto: &UpdateMessageContentRequestDto,
         user_id: Uuid,
         role: UserRole,
-    ) -> AppResult<Message> {
+    ) -> AppResult<MessageWithSender> {
         let message = Self::get_authorized_message(pool, id, user_id, role).await?;
         Repository::update(pool, message.id, &dto.content).await
     }

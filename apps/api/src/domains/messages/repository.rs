@@ -2,16 +2,30 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::{
-    domains::messages::{dtos::CreateMessageRequestDto, models::Message},
+    domains::messages::{
+        dtos::CreateMessageRequestDto,
+        models::{Message, MessageWithSender},
+    },
     response::{AppError, AppResult},
 };
 
 pub struct Repository;
 
 impl Repository {
-    pub async fn find_by_project_id(pool: &PgPool, project_id: Uuid) -> AppResult<Vec<Message>> {
-        sqlx::query_as::<_, Message>(
-            "SELECT * FROM messages WHERE project_id = $1 ORDER BY created_at ASC, id ASC",
+    pub async fn find_by_project_id(
+        pool: &PgPool,
+        project_id: Uuid,
+    ) -> AppResult<Vec<MessageWithSender>> {
+        sqlx::query_as::<_, MessageWithSender>(
+            r#"
+                SELECT
+                    messages.*,
+                    users.name AS sender_name
+                FROM messages
+                JOIN users ON users.id = messages.sender_id
+                WHERE project_id = $1
+                ORDER BY created_at ASC, id ASC
+            "#,
         )
         .bind(project_id)
         .fetch_all(pool)
@@ -25,17 +39,24 @@ impl Repository {
         pool: &PgPool,
         dto: &CreateMessageRequestDto,
         sender_id: Uuid,
-    ) -> AppResult<Message> {
-        sqlx::query_as::<_, Message>(
+    ) -> AppResult<MessageWithSender> {
+        sqlx::query_as::<_, MessageWithSender>(
             r#"
-            INSERT INTO messages (
-                id,
-                project_id,
-                sender_id,
-                content
-            ) VALUES ($1, $2, $3, $4)
-            RETURNING *
-        "#,
+                WITH inserted AS (
+                    INSERT INTO messages (
+                        id,
+                        project_id,
+                        sender_id,
+                        content
+                    ) VALUES ($1, $2, $3, $4)
+                    RETURNING *
+                )
+                SELECT
+                    inserted.*,
+                    users.name AS sender_name
+                FROM inserted
+                JOIN users ON users.id = inserted.sender_id
+            "#,
         )
         .bind(Uuid::new_v4())
         .bind(dto.project_id)
@@ -54,13 +75,20 @@ impl Repository {
             .map_err(|_| AppError::Database("Falha ao buscar mensagem nos dados.".to_string()))
     }
 
-    pub async fn update(pool: &PgPool, id: Uuid, content: &str) -> AppResult<Message> {
-        sqlx::query_as::<_, Message>(
+    pub async fn update(pool: &PgPool, id: Uuid, content: &str) -> AppResult<MessageWithSender> {
+        sqlx::query_as::<_, MessageWithSender>(
             r#"
-                UPDATE messages
-                SET content = $2, edited_at = NOW()
-                WHERE id = $1
-                RETURNING *
+                WITH updated AS (
+                    UPDATE messages
+                    SET content = $2, edited_at = NOW()
+                    WHERE id = $1
+                    RETURNING *
+                )
+                SELECT
+                    updated.*,
+                    users.name AS sender_name
+                FROM updated
+                JOIN users ON users.id = updated.sender_id
             "#,
         )
         .bind(id)

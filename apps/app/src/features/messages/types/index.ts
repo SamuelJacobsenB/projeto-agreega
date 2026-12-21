@@ -6,6 +6,7 @@ export type Message = {
   id: string;
   project_id: string;
   sender_id: string;
+  sender_name: string;
   content: string;
   created_at: string;
   edited_at: string | null;

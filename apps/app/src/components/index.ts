@@ -9,4 +9,5 @@ export * from "./Modal";
 export * from "./PageHeader";
 export * from "./SearchBar";
 export * from "./Select";
+export * from "./Textarea";
 export * from "./Toast";

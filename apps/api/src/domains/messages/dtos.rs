@@ -25,6 +25,7 @@ pub struct MessageResponseDto {
     pub id: Uuid,
     pub project_id: Uuid,
     pub sender_id: Uuid,
+    pub sender_name: String,
     pub content: String,
     pub created_at: DateTime<Utc>,
     pub edited_at: Option<DateTime<Utc>>,
