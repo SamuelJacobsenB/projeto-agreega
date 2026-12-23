@@ -7,7 +7,9 @@ use uuid::Uuid;
 use crate::{
     app::AppState,
     domains::stages::{
-        dtos::{CreateStageRequestDto, ReorderStagesRequestDto, StageResponseDto},
+        dtos::{
+            CreateStageRequestDto, ReorderStagesRequestDto, StageResponseDto, UpdateStageRequestDto,
+        },
         service::Service,
     },
     response::{ApiResponse, ApiResult, ValidatedJson},
@@ -74,6 +76,23 @@ impl Handler {
         Ok((
             StatusCode::OK,
             ApiResponse::success("Ordem dos estágios alterada com sucesso.", None),
+        ))
+    }
+
+    pub async fn update_stage(
+        State(state): State<AppState>,
+        AuthUser { id: updated_by, .. }: AuthUser,
+        Path(id): Path<Uuid>,
+        ValidatedJson(dto): ValidatedJson<UpdateStageRequestDto>,
+    ) -> ApiResult<StageResponseDto> {
+        let stage = Service::update_stage(&state.pool, id, &dto, updated_by).await?;
+
+        Ok((
+            StatusCode::OK,
+            ApiResponse::success(
+                "Estágio atualizado com sucesso.",
+                Some(StageResponseDto::from(stage)),
+            ),
         ))
     }
 

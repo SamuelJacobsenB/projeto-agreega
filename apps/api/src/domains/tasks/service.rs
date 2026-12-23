@@ -7,7 +7,7 @@ use crate::{
     domains::{
         stages::service::Service as StageService,
         tasks::{
-            dtos::{CreateTaskRequestDto, ReorderTasksRequestDto},
+            dtos::{CreateTaskRequestDto, ReorderTasksRequestDto, UpdateTaskRequestDto},
             models::Task,
             repository::Repository,
         },
@@ -79,6 +79,18 @@ impl Service {
         }
 
         Repository::reorder(pool, stage_id, dto).await
+    }
+
+    pub async fn update_task(
+        pool: &PgPool,
+        id: Uuid,
+        dto: &UpdateTaskRequestDto,
+        updated_by: Uuid,
+    ) -> AppResult<Task> {
+        let task = Repository::find_by_id(pool, id)
+            .await?
+            .ok_or_else(|| AppError::NotFound("Tarefa não encontrada.".to_string()))?;
+        Repository::update(pool, task.id, dto, updated_by).await
     }
 
     pub async fn delete_task(pool: &PgPool, id: Uuid, deleted_by: Uuid) -> AppResult<()> {

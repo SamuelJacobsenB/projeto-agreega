@@ -1,8 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { Button, EmptyState, PageHeader } from "@/components";
-import { LoadingPage } from "@/layouts";
+import {
+  Button,
+  EmptyState,
+  ErrorFallback,
+  LoadingFallback,
+  PageHeader,
+} from "@/components";
 
 import { ClientCard, ClientFilters } from "../components";
 import { useClients } from "../hooks";
@@ -32,28 +37,21 @@ export function ClientsPage() {
   });
 
   if (isLoading) {
-    return <LoadingPage />;
+    return (
+      <LoadingFallback
+        title="Carregando clientes"
+        description="Estamos preparando a lista de clientes."
+      />
+    );
   }
 
   if (error) {
     return (
-      <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-border bg-card p-8 text-center">
-        <p className="font-medium">Não foi possível carregar os clientes.</p>
-
-        <p className="mt-1 text-sm text-muted-foreground">
-          Verifique sua conexão e tente novamente.
-        </p>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="mt-5"
-          onClick={() => void refetch()}
-        >
-          Tentar novamente
-        </Button>
-      </div>
+      <ErrorFallback
+        title="Não foi possível carregar os clientes"
+        description="Ocorreu um erro ao buscar os clientes. Verifique sua conexão e tente novamente."
+        onRetry={() => void refetch()}
+      />
     );
   }
 

@@ -25,9 +25,24 @@ export const ProjectDetailsPage = lazy(() =>
     default: module.ProjectDetailsPage,
   })),
 );
+export const CreateProjectFormPage = lazy(() =>
+  import("@/features/projects/pages").then((module) => ({
+    default: module.CreateProjectFormPage,
+  })),
+);
 export const ProjectsPage = lazy(() =>
   import("@/features/projects/pages").then((module) => ({
     default: module.ProjectsPage,
+  })),
+);
+export const StageDetailsPage = lazy(() =>
+  import("@/features/projects/pages").then((module) => ({
+    default: module.StageDetailsPage,
+  })),
+);
+export const TaskDetailsPage = lazy(() =>
+  import("@/features/projects/pages").then((module) => ({
+    default: module.TaskDetailsPage,
   })),
 );
 export const UsersPage = lazy(() =>

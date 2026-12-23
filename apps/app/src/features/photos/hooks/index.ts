@@ -5,19 +5,23 @@ import { photoQueryKeys } from "../query-keys";
 import type { CreatePhotoDto } from "../types";
 
 export function useStagePhotos(stageId: string) {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: photoQueryKeys.byStage(stageId),
     queryFn: () => photoService.listByStage(stageId),
     enabled: Boolean(stageId),
   });
+
+  return { photos: data?.data || [], ...query };
 }
 
 export function useTaskPhotos(taskId: string) {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: photoQueryKeys.byTask(taskId),
     queryFn: () => photoService.listByTask(taskId),
     enabled: Boolean(taskId),
   });
+
+  return { photos: data?.data ?? [], ...query };
 }
 
 export function usePhoto(id: string) {
@@ -38,7 +42,7 @@ export function usePhotoFile(id: string) {
 
 export function useCreatePhoto() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutateAsync, ...query } = useMutation({
     mutationFn: ({ dto, file }: { dto: CreatePhotoDto; file: File }) =>
       photoService.create(dto, file),
     onSuccess: (_response, { dto }) => {
@@ -52,6 +56,8 @@ export function useCreatePhoto() {
       }
     },
   });
+
+  return { createPhoto: mutateAsync, ...query };
 }
 
 export function useUpdatePhotoDescription() {
@@ -66,9 +72,11 @@ export function useUpdatePhotoDescription() {
 
 export function useDeletePhoto() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutateAsync, ...query } = useMutation({
     mutationFn: photoService.delete,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: photoQueryKeys.all }),
   });
+
+  return { deletePhoto: mutateAsync, ...query };
 }

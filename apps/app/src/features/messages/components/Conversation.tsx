@@ -2,7 +2,13 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Pencil, Send, X } from "lucide-react";
 
-import { Button, ConfirmDialog, Textarea } from "@/components";
+import {
+  Button,
+  ConfirmDialog,
+  ErrorFallback,
+  LoadingFallback,
+  Textarea,
+} from "@/components";
 import type { Project } from "@/features/projects";
 import { useToast } from "@/hooks";
 import { getApiError } from "@/lib";
@@ -100,28 +106,22 @@ export function Conversation({ project, userId }: ConversationProps) {
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-border bg-card p-8 text-center">
-        <p className="text-sm text-muted-foreground">Carregando mensagens...</p>
-      </div>
+      <LoadingFallback
+        compact
+        title="Carregando mensagens"
+        description="Estamos buscando o histórico desta conversa."
+      />
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-xl border border-border bg-card p-8 text-center">
-        <p className="text-sm font-medium">
-          Não foi possível carregar as mensagens.
-        </p>
-
-        <Button
-          type="button"
-          variant="outline"
-          className="mt-4"
-          onClick={() => void refetch()}
-        >
-          Tentar novamente
-        </Button>
-      </div>
+      <ErrorFallback
+        compact
+        title="Não foi possível carregar as mensagens"
+        description="Ocorreu um erro ao buscar o histórico desta conversa."
+        onRetry={() => void refetch()}
+      />
     );
   }
 

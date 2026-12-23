@@ -8,24 +8,29 @@ import type {
 } from "../types";
 
 export function useDocumentApprovals(documentId: string) {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: documentApprovalQueryKeys.byDocument(documentId),
     queryFn: () => documentApprovalService.listByDocument(documentId),
     enabled: Boolean(documentId),
   });
+
+  return { approvals: data?.data ?? [], ...query };
 }
 
 export function useDocumentApproval(id: string) {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: documentApprovalQueryKeys.detail(id),
     queryFn: () => documentApprovalService.getById(id),
     enabled: Boolean(id),
   });
+
+  return { approval: data?.data, ...query };
 }
 
 export function useCreateDocumentApproval() {
   const queryClient = useQueryClient();
-  return useMutation({
+
+  const { mutateAsync: createDocumentApproval, ...mutation } = useMutation({
     mutationFn: (dto: CreateDocumentApprovalDto) =>
       documentApprovalService.create(dto),
     onSuccess: (_response, dto) =>
@@ -33,11 +38,14 @@ export function useCreateDocumentApproval() {
         queryKey: documentApprovalQueryKeys.byDocument(dto.document_id),
       }),
   });
+
+  return { createDocumentApproval, ...mutation };
 }
 
 export function useReviewDocumentApproval() {
   const queryClient = useQueryClient();
-  return useMutation({
+
+  const { mutateAsync: reviewDocumentApproval, ...mutation } = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: ReviewDocumentApprovalDto }) =>
       documentApprovalService.review(id, dto),
     onSuccess: (_response, { id }) => {
@@ -49,4 +57,6 @@ export function useReviewDocumentApproval() {
       });
     },
   });
+
+  return { reviewDocumentApproval, ...mutation };
 }

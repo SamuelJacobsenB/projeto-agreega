@@ -5,26 +5,32 @@ import { projectImageQueryKeys } from "../query-keys";
 import type { CreateProjectImageDto } from "../types";
 
 export function useProjectImages(projectId: string) {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: projectImageQueryKeys.byProject(projectId),
     queryFn: () => projectImageService.listByProject(projectId),
     enabled: Boolean(projectId),
   });
+
+  return { images: data?.data || [], ...query };
 }
 
 export function useProjectCoverImages() {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: projectImageQueryKeys.covers(),
     queryFn: projectImageService.listCovers,
   });
+
+  return { coverImages: data?.data || [], ...query };
 }
 
 export function useProjectCover(projectId: string) {
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: projectImageQueryKeys.cover(projectId),
     queryFn: () => projectImageService.getCoverByProject(projectId),
     enabled: Boolean(projectId),
   });
+
+  return { cover: data?.data, ...query };
 }
 
 export function useProjectImage(id: string) {
@@ -45,17 +51,19 @@ export function useProjectImageFile(id: string) {
 
 export function useCreateProjectImage() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutateAsync, ...query } = useMutation({
     mutationFn: ({ dto, file }: { dto: CreateProjectImageDto; file: File }) =>
       projectImageService.create(dto, file),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: projectImageQueryKeys.all }),
   });
+
+  return { createProjectImage: mutateAsync, ...query };
 }
 
 export function useReorderProjectImages() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutateAsync, ...query } = useMutation({
     mutationFn: ({
       projectId,
       images,
@@ -75,13 +83,17 @@ export function useReorderProjectImages() {
       });
     },
   });
+
+  return { reorderProjectImages: mutateAsync, ...query };
 }
 
 export function useDeleteProjectImage() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutateAsync, ...query } = useMutation({
     mutationFn: projectImageService.delete,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: projectImageQueryKeys.all }),
   });
+
+  return { deleteProjectImage: mutateAsync, ...query };
 }

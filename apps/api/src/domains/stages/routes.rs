@@ -19,5 +19,6 @@ pub fn staff_routes() -> Router<AppState> {
             "/project/{project_id}/reorder",
             patch(Handler::reorder_stages),
         )
+        .route("/{id}", patch(Handler::update_stage))
         .route("/{id}", delete(Handler::delete_stage))
 }

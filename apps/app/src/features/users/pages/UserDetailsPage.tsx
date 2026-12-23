@@ -2,8 +2,13 @@ import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 
-import { BackButton, Button, PageHeader } from "@/components";
-import { LoadingPage } from "@/layouts";
+import {
+  BackButton,
+  Button,
+  ErrorFallback,
+  LoadingFallback,
+  PageHeader,
+} from "@/components";
 import { formatCpf, formatPhone } from "@/lib/formatters";
 
 import { UserForm } from "../components";
@@ -30,23 +35,22 @@ export function UserDetailsPage() {
   const { user, isLoading, error, refetch } = useUser(userId ?? "");
   const [editing, setEditing] = useState(false);
 
-  if (isLoading) return <LoadingPage />;
+  if (isLoading) {
+    return (
+      <LoadingFallback
+        title="Carregando usuário"
+        description="Estamos buscando os dados deste usuário."
+      />
+    );
+  }
 
   if (error || !user) {
     return (
-      <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-border bg-card p-8 text-center">
-        <p className="text-sm font-medium">
-          Não foi possível carregar o usuário.
-        </p>
-        <Button
-          className="mt-4"
-          size="sm"
-          variant="outline"
-          onClick={() => void refetch()}
-        >
-          Tentar novamente
-        </Button>
-      </div>
+      <ErrorFallback
+        title="Não foi possível carregar o usuário"
+        description="Ocorreu um erro ao buscar os dados do usuário. Verifique sua conexão e tente novamente."
+        onRetry={() => void refetch()}
+      />
     );
   }
 

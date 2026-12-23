@@ -12,6 +12,4 @@ export const projectService = {
 
   update: (id: string, dto: UpdateProjectDto) =>
     apiRequest<Project>(api.put(`/projects/${id}`, dto)),
-
-  delete: (id: string) => apiRequest<null>(api.delete(`/projects/${id}`)),
 };

@@ -1,7 +1,7 @@
-import { AlertTriangle, FolderKanban, ListTodo } from "lucide-react";
+import { FolderKanban, ListTodo } from "lucide-react";
 
+import { ErrorFallback, LoadingFallback } from "@/components";
 import { useAuth } from "@/hooks";
-import { LoadingPage } from "@/layouts";
 
 import {
   DashboardAlerts,
@@ -21,28 +21,21 @@ export function DashboardPage() {
   const isClient = session?.user?.role === "client";
 
   if (isLoading) {
-    return <LoadingPage />;
+    return (
+      <LoadingFallback
+        title="Carregando dashboard"
+        description="Estamos reunindo projetos, tarefas e indicadores."
+      />
+    );
   }
 
   if (error || !response?.data) {
     return (
-      <div className="flex min-h-64 flex-col items-center justify-center text-center">
-        <AlertTriangle size={30} className="mb-3 text-muted-foreground" />
-
-        <h2 className="font-semibold">Não foi possível carregar o dashboard</h2>
-
-        <p className="mt-1 text-sm text-muted-foreground">
-          Ocorreu um erro ao buscar os dados. Tente novamente.
-        </p>
-
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          className="mt-4 rounded-md border border-border px-4 py-2 text-sm font-medium transition hover:bg-muted"
-        >
-          Tentar novamente
-        </button>
-      </div>
+      <ErrorFallback
+        title="Não foi possível carregar o dashboard"
+        description="Ocorreu um erro ao buscar os dados. Verifique sua conexão e tente novamente."
+        onRetry={() => void refetch()}
+      />
     );
   }
 

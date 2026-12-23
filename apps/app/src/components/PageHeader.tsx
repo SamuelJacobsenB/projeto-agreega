@@ -1,19 +1,46 @@
+import type { ReactNode } from "react";
+
 type Props = {
   title: string;
   description?: string;
-  actions?: React.ReactNode;
+  actions?: ReactNode;
+  size?: "default" | "sm";
   className?: string;
 };
 
-export function PageHeader({ title, description, actions, className }: Props) {
+export function PageHeader({
+  title,
+  description,
+  actions,
+  size = "default",
+  className = "",
+}: Props) {
   return (
-    <header className={`relative w-full ${className}`}>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-      {description && (
-        <p className="mt-2 text-sm text-muted-foreground">{description}</p>
-      )}
+    <header
+      className={`flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between ${className}`}
+    >
+      <div className="min-w-0">
+        <h1
+          className={`font-semibold tracking-tight ${
+            size === "sm" ? "text-xl" : "text-3xl"
+          }`}
+        >
+          {title}
+        </h1>
+
+        {description && (
+          <p
+            className={`text-sm text-muted-foreground ${size === "sm" ? "mt-1" : "mt-2"}`}
+          >
+            {description}
+          </p>
+        )}
+      </div>
+
       {actions && (
-        <div className="absolute top-0 right-0 flex gap-2">{actions}</div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {actions}
+        </div>
       )}
     </header>
   );

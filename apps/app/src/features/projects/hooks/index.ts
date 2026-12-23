@@ -27,7 +27,7 @@ export function useProject(id: string) {
 
 export function useCreateProject() {
   const queryClient = useQueryClient();
-  const { mutateAsync, ...query } = useMutation({
+  const { mutateAsync, isPending } = useMutation({
     mutationFn: (dto: CreateProjectDto) => projectService.create(dto),
     onSuccess: () =>
       Promise.all([
@@ -36,12 +36,12 @@ export function useCreateProject() {
       ]),
   });
 
-  return { createProject: mutateAsync, ...query };
+  return { createProject: mutateAsync, isPending };
 }
 
 export function useUpdateProject() {
   const queryClient = useQueryClient();
-  return useMutation({
+  const { mutateAsync, isPending } = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: UpdateProjectDto }) =>
       projectService.update(id, dto),
     onSuccess: (_response, { id }) => {
@@ -50,16 +50,6 @@ export function useUpdateProject() {
       queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all });
     },
   });
-}
 
-export function useDeleteProject() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: projectService.delete,
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: projectQueryKeys.all }),
-        queryClient.invalidateQueries({ queryKey: dashboardQueryKeys.all }),
-      ]),
-  });
+  return { updateProject: mutateAsync, isPending };
 }

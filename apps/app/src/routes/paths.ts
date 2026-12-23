@@ -4,6 +4,8 @@ export const paths = {
     projects: {
       main: "/projetos",
       details: "/projetos/:projectId",
+      stage: "/projetos/:projectId/etapas/:stageId",
+      task: "/projetos/:projectId/etapas/:stageId/tarefas/:taskId",
       new: "/projetos/novo",
     },
     messages: "/mensagens",

@@ -19,10 +19,13 @@ import { ProtectedRoute, RoleRoute } from "./guards";
 import {
   AuditPage,
   ClientsPage,
+  CreateProjectFormPage,
   MessagesPage,
   NotificationsPage,
   ProjectDetailsPage,
   ProjectsPage,
+  StageDetailsPage,
+  TaskDetailsPage,
   UserDetailsPage,
   UsersPage,
 } from "./lazy-pages";
@@ -75,8 +78,24 @@ export const router = createBrowserRouter([
             element: withSuspense(<ProjectsPage />),
           },
           {
+            path: paths.app.projects.new,
+            element: (
+              <RoleRoute allowedRoles={staffRoles}>
+                {withSuspense(<CreateProjectFormPage />)}
+              </RoleRoute>
+            ),
+          },
+          {
             path: paths.app.projects.details,
             element: withSuspense(<ProjectDetailsPage />),
+          },
+          {
+            path: paths.app.projects.stage,
+            element: withSuspense(<StageDetailsPage />),
+          },
+          {
+            path: paths.app.projects.task,
+            element: withSuspense(<TaskDetailsPage />),
           },
           {
             path: paths.app.messages,

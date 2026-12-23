@@ -1,6 +1,6 @@
 import { api, apiRequest } from "@/api";
 
-import type { CreateTaskDto, Task } from "./types";
+import type { CreateTaskDto, Task, UpdateTaskDto } from "./types";
 
 export const taskService = {
   listByStage: (stageId: string) =>
@@ -8,8 +8,10 @@ export const taskService = {
 
   getById: (id: string) => apiRequest<Task>(api.get(`/tasks/${id}`)),
 
-  create: (dto: CreateTaskDto) =>
-    apiRequest<Task>(api.post("/tasks", dto)),
+  create: (dto: CreateTaskDto) => apiRequest<Task>(api.post("/tasks", dto)),
+
+  update: (id: string, dto: UpdateTaskDto) =>
+    apiRequest<Task>(api.patch(`/tasks/${id}`, dto)),
 
   reorder: (stageId: string, tasks: string[]) =>
     apiRequest<null>(

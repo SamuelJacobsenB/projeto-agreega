@@ -5,11 +5,12 @@ import {
   Button,
   ConfirmDialog,
   EmptyState,
+  ErrorFallback,
+  LoadingFallback,
   Modal,
   PageHeader,
 } from "@/components";
 import { useDeleteInvitation, useInvitations } from "@/features/invitations";
-import { LoadingPage } from "@/layouts";
 
 import { useToast } from "@/hooks";
 import { getApiError } from "@/lib";
@@ -73,31 +74,24 @@ export function UsersPage() {
   }
 
   if (isLoadingUsers || isLoadingInvitations) {
-    return <LoadingPage />;
+    return (
+      <LoadingFallback
+        title="Carregando usuários e convites"
+        description="Estamos preparando a equipe e os convites pendentes."
+      />
+    );
   }
 
   if (usersError || invitationsError) {
     return (
-      <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-border bg-card p-8 text-center">
-        <p className="font-medium">
-          Não foi possível carregar usuários e convites.
-        </p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Verifique sua conexão e tente novamente.
-        </p>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="mt-5"
-          onClick={() => {
-            void refetchUsers();
-            void refetchInvitations();
-          }}
-        >
-          Tentar novamente
-        </Button>
-      </div>
+      <ErrorFallback
+        title="Não foi possível carregar usuários e convites"
+        description="Ocorreu um erro ao buscar os dados da equipe. Verifique sua conexão e tente novamente."
+        onRetry={() => {
+          void refetchUsers();
+          void refetchInvitations();
+        }}
+      />
     );
   }
 

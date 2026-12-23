@@ -4,7 +4,7 @@ use uuid::Uuid;
 use crate::{
     domains::audit::repository::Repository as AuditRepository,
     domains::tasks::{
-        dtos::{CreateTaskRequestDto, ReorderTasksRequestDto},
+        dtos::{CreateTaskRequestDto, ReorderTasksRequestDto, UpdateTaskRequestDto},
         models::Task,
     },
     infrastructure::db::ordering::{self, OrderingTable},
@@ -117,6 +117,61 @@ impl Repository {
         transaction.commit().await.map_err(|_| {
             AppError::Database("Falha ao concluir reordenação das tarefas".to_string())
         })
+    }
+
+    pub async fn update(
+        pool: &PgPool,
+        id: Uuid,
+        dto: &UpdateTaskRequestDto,
+        updated_by: Uuid,
+    ) -> AppResult<Task> {
+        let mut transaction = pool.begin().await.map_err(|_| {
+            AppError::Database("Falha ao iniciar atualização da tarefa.".to_string())
+        })?;
+
+        let task = sqlx::query_as::<_, Task>(
+            r#"
+                UPDATE tasks
+                SET title = COALESCE($2, title),
+                    description = COALESCE($3, description),
+                    weight = COALESCE($4, weight),
+                    progress = COALESCE($5, progress),
+                    status = COALESCE($6, status),
+                    assigned_to = COALESCE($7, assigned_to),
+                    due_date = COALESCE($8, due_date),
+                    updated_at = NOW()
+                WHERE id = $1
+                RETURNING *
+            "#,
+        )
+        .bind(id)
+        .bind(&dto.title)
+        .bind(&dto.description)
+        .bind(dto.weight)
+        .bind(dto.progress)
+        .bind(dto.status)
+        .bind(dto.assigned_to)
+        .bind(dto.due_date)
+        .fetch_optional(&mut *transaction)
+        .await
+        .map_err(|_| AppError::Database("Falha ao atualizar tarefa.".to_string()))?
+        .ok_or_else(|| AppError::NotFound("Tarefa não encontrada.".to_string()))?;
+
+        AuditRepository::create_in_transaction(
+            &mut transaction,
+            updated_by,
+            "task.updated",
+            "task",
+            task.id,
+            None,
+        )
+        .await?;
+
+        transaction.commit().await.map_err(|_| {
+            AppError::Database("Falha ao concluir atualização da tarefa.".to_string())
+        })?;
+
+        Ok(task)
     }
 
     pub async fn delete(

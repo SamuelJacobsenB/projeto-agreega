@@ -1,6 +1,11 @@
 import { useState } from "react";
 
-import { Button, PageHeader, Select } from "@/components";
+import {
+  ErrorFallback,
+  LoadingFallback,
+  PageHeader,
+  Select,
+} from "@/components";
 import { useProjects } from "@/features/projects/hooks";
 import { useAuth } from "@/hooks";
 
@@ -23,7 +28,10 @@ export function MessagesPage() {
           title="Mensagens"
           description="Converse com a equipe e acompanhe as atualizações dos projetos."
         />
-        <p className="text-sm text-muted-foreground">Carregando projetos...</p>
+        <LoadingFallback
+          title="Carregando projetos"
+          description="Estamos buscando os projetos disponíveis para conversa."
+        />
       </div>
     );
   }
@@ -36,20 +44,11 @@ export function MessagesPage() {
           description="Converse com a equipe e acompanhe as atualizações dos projetos."
         />
 
-        <div className="rounded-xl border border-border bg-card p-8 text-center">
-          <p className="text-sm font-medium">
-            Não foi possível carregar os projetos.
-          </p>
-
-          <Button
-            type="button"
-            variant="outline"
-            className="mt-4"
-            onClick={() => void refetch()}
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <ErrorFallback
+          title="Não foi possível carregar os projetos"
+          description="Ocorreu um erro ao buscar os projetos. Verifique sua conexão e tente novamente."
+          onRetry={() => void refetch()}
+        />
       </div>
     );
   }

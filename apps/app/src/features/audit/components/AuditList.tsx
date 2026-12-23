@@ -1,4 +1,4 @@
-import { Button, Loader } from "@/components";
+import { Button, ErrorFallback, LoadingFallback } from "@/components";
 
 import type { AuditLog } from "../types";
 import { AuditEntryCard } from "./AuditEntryCard";
@@ -32,25 +32,18 @@ export function AuditList({
       <h2 className="text-xl font-semibold">Registros</h2>
 
       {isLoading ? (
-        <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          <Loader />
-        </div>
+        <LoadingFallback
+          compact
+          title="Carregando registros"
+          description="Estamos buscando o histórico de ações."
+        />
       ) : error ? (
-        <div className="rounded-xl border border-border bg-card p-8 text-center">
-          <p className="text-sm font-medium">
-            Não foi possível carregar os registros.
-          </p>
-
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="mt-4"
-            onClick={onRetry}
-          >
-            Tentar novamente
-          </Button>
-        </div>
+        <ErrorFallback
+          compact
+          title="Não foi possível carregar os registros"
+          description="Ocorreu um erro ao buscar o histórico de ações."
+          onRetry={onRetry}
+        />
       ) : entries.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           Nenhum registro encontrado.

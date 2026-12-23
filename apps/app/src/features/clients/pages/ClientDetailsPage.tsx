@@ -3,9 +3,15 @@ import { useParams } from "react-router-dom";
 
 import { Pencil } from "lucide-react";
 
-import { BackButton, Button, Loader, PageHeader } from "@/components";
+import {
+  BackButton,
+  Button,
+  ErrorFallback,
+  Loader,
+  LoadingFallback,
+  PageHeader,
+} from "@/components";
 import { useToast } from "@/hooks";
-import { LoadingPage } from "@/layouts";
 import { getApiError } from "@/lib";
 import { onlyDigits } from "@/lib/formatters";
 
@@ -35,24 +41,22 @@ export function ClientDetailsPage() {
 
   const { client, isLoading, error, refetch } = useClient(clientId ?? "");
 
-  if (isLoading) return <LoadingPage />;
+  if (isLoading) {
+    return (
+      <LoadingFallback
+        title="Carregando cliente"
+        description="Estamos buscando os dados deste cliente."
+      />
+    );
+  }
 
   if (error || !client) {
     return (
-      <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-border bg-card p-8 text-center">
-        <p className="text-sm font-medium">
-          Não foi possível carregar o cliente.
-        </p>
-
-        <Button
-          className="mt-4"
-          size="sm"
-          variant="outline"
-          onClick={() => void refetch()}
-        >
-          Tentar novamente
-        </Button>
-      </div>
+      <ErrorFallback
+        title="Não foi possível carregar o cliente"
+        description="Ocorreu um erro ao buscar os dados do cliente. Verifique sua conexão e tente novamente."
+        onRetry={() => void refetch()}
+      />
     );
   }
 

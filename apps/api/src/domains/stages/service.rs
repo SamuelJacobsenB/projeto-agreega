@@ -7,7 +7,7 @@ use crate::{
     domains::{
         projects::{authorization::authorize_project_access, service::Service as ProjectService},
         stages::{
-            dtos::{CreateStageRequestDto, ReorderStagesRequestDto},
+            dtos::{CreateStageRequestDto, ReorderStagesRequestDto, UpdateStageRequestDto},
             models::Stage,
             repository::Repository,
         },
@@ -77,6 +77,18 @@ impl Service {
         }
 
         Repository::reorder(pool, project_id, dto).await
+    }
+
+    pub async fn update_stage(
+        pool: &PgPool,
+        id: Uuid,
+        dto: &UpdateStageRequestDto,
+        updated_by: Uuid,
+    ) -> AppResult<Stage> {
+        let stage = Repository::find_by_id(pool, id)
+            .await?
+            .ok_or_else(|| AppError::NotFound("Estágio não encontrado.".to_string()))?;
+        Repository::update(pool, stage.id, dto, updated_by).await
     }
 
     pub async fn delete_stage(pool: &PgPool, id: Uuid, deleted_by: Uuid) -> AppResult<()> {

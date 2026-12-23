@@ -24,7 +24,7 @@ export const createProjectSchema = z.object({
   status: projectStatusSchema,
   address: z.string().nullable().optional(),
   city: z.string().trim().min(1),
-  state: z.string().trim().min(1),
+  state: z.string().trim().min(2),
   start_date: z.iso.date().nullable().optional(),
   estimated_end_date: z.iso.date().nullable().optional(),
   cover_file_id: z.uuid().nullable().optional(),

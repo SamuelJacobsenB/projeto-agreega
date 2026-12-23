@@ -7,7 +7,9 @@ use uuid::Uuid;
 use crate::{
     app::AppState,
     domains::tasks::{
-        dtos::{CreateTaskRequestDto, ReorderTasksRequestDto, TaskResponseDto},
+        dtos::{
+            CreateTaskRequestDto, ReorderTasksRequestDto, TaskResponseDto, UpdateTaskRequestDto,
+        },
         service::Service,
     },
     response::{ApiResponse, ApiResult, ValidatedJson},
@@ -75,6 +77,23 @@ impl Handler {
         Ok((
             StatusCode::OK,
             ApiResponse::success("Ordem das tarefas alterada com sucesso.", None),
+        ))
+    }
+
+    pub async fn update_task(
+        State(state): State<AppState>,
+        AuthUser { id: updated_by, .. }: AuthUser,
+        Path(id): Path<Uuid>,
+        ValidatedJson(dto): ValidatedJson<UpdateTaskRequestDto>,
+    ) -> ApiResult<TaskResponseDto> {
+        let task = Service::update_task(&state.pool, id, &dto, updated_by).await?;
+
+        Ok((
+            StatusCode::OK,
+            ApiResponse::success(
+                "Tarefa atualizada com sucesso.",
+                Some(TaskResponseDto::from(task)),
+            ),
         ))
     }
 

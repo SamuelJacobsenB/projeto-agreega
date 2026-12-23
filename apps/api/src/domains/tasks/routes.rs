@@ -16,5 +16,6 @@ pub fn staff_routes() -> Router<AppState> {
     Router::new()
         .route("/", post(Handler::create_task))
         .route("/stage/{stage_id}/reorder", patch(Handler::reorder_tasks))
+        .route("/{id}", patch(Handler::update_task))
         .route("/{id}", delete(Handler::delete_task))
 }

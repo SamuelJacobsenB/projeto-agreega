@@ -4,7 +4,7 @@ use uuid::Uuid;
 use crate::{
     domains::audit::repository::Repository as AuditRepository,
     domains::stages::{
-        dtos::{CreateStageRequestDto, ReorderStagesRequestDto},
+        dtos::{CreateStageRequestDto, ReorderStagesRequestDto, UpdateStageRequestDto},
         models::Stage,
     },
     infrastructure::db::ordering::{self, OrderingTable},
@@ -121,6 +121,59 @@ impl Repository {
         transaction.commit().await.map_err(|_| {
             AppError::Database("Falha ao concluir reordenação das imagens".to_string())
         })
+    }
+
+    pub async fn update(
+        pool: &PgPool,
+        id: Uuid,
+        dto: &UpdateStageRequestDto,
+        updated_by: Uuid,
+    ) -> AppResult<Stage> {
+        let mut transaction = pool.begin().await.map_err(|_| {
+            AppError::Database("Falha ao iniciar atualização do estágio.".to_string())
+        })?;
+
+        let stage = sqlx::query_as::<_, Stage>(
+            r#"
+                UPDATE stages
+                SET name = COALESCE($2, name),
+                    description = COALESCE($3, description),
+                    weight = COALESCE($4, weight),
+                    status = COALESCE($5, status),
+                    start_date = COALESCE($6, start_date),
+                    end_date = COALESCE($7, end_date),
+                    updated_at = NOW()
+                WHERE id = $1
+                RETURNING *
+            "#,
+        )
+        .bind(id)
+        .bind(&dto.name)
+        .bind(&dto.description)
+        .bind(dto.weight)
+        .bind(dto.status)
+        .bind(dto.start_date)
+        .bind(dto.end_date)
+        .fetch_optional(&mut *transaction)
+        .await
+        .map_err(|_| AppError::Database("Falha ao atualizar estágio.".to_string()))?
+        .ok_or_else(|| AppError::NotFound("Estágio não encontrado.".to_string()))?;
+
+        AuditRepository::create_in_transaction(
+            &mut transaction,
+            updated_by,
+            "stage.updated",
+            "stage",
+            stage.id,
+            None,
+        )
+        .await?;
+
+        transaction.commit().await.map_err(|_| {
+            AppError::Database("Falha ao concluir atualização do estágio.".to_string())
+        })?;
+
+        Ok(stage)
     }
 
     pub async fn delete(
