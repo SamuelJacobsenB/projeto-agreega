@@ -29,6 +29,7 @@ import {
 import { useToast } from "@/hooks";
 import { getApiError } from "@/lib";
 
+import { formatCurrency } from "@/lib";
 import { formatDate } from "../../utils";
 
 const paymentStatus: Record<PaymentStatus, string> = {
@@ -59,13 +60,6 @@ const statusOrder: Record<PaymentStatus, number> = {
   paid: 3,
 };
 
-function formatCurrency(value: number) {
-  return value.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-}
-
 function sortPayments(payments: Payment[]) {
   return [...payments].sort((a, b) => {
     const statusDifference = statusOrder[a.status] - statusOrder[b.status];
@@ -83,12 +77,12 @@ function sortPayments(payments: Payment[]) {
   });
 }
 
-type PaymentsPanelProps = {
+type Props = {
   projectId: string;
   isStaff: boolean;
 };
 
-export function PaymentsPanel({ projectId, isStaff }: PaymentsPanelProps) {
+export function PaymentsPanel({ projectId, isStaff }: Props) {
   const { notify } = useToast();
 
   const { payments, isLoading, error, refetch } = useProjectPayments(projectId);
@@ -232,7 +226,7 @@ export function PaymentsPanel({ projectId, isStaff }: PaymentsPanelProps) {
 
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 sm:justify-end sm:border-0 sm:pt-0">
                     <span className="text-sm font-medium text-foreground tabular-nums">
-                      R$ {formatCurrency(payment.amount)}
+                      {formatCurrency(payment.amount)}
                     </span>
 
                     {isStaff ? (

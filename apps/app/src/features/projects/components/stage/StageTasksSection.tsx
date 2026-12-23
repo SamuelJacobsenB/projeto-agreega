@@ -24,17 +24,13 @@ import { paths } from "@/routes/paths";
 
 import { normalizeProgress, workStatusConfig } from "../../utils";
 
-type StageTasksSectionProps = {
+type Props = {
   projectId: string;
   stageId: string;
   isStaff: boolean;
 };
 
-export function StageTasksSection({
-  projectId,
-  stageId,
-  isStaff,
-}: StageTasksSectionProps) {
+export function StageTasksSection({ projectId, stageId, isStaff }: Props) {
   const { notify } = useToast();
 
   const { tasks, isLoading, error, refetch } = useStageTasks(stageId);

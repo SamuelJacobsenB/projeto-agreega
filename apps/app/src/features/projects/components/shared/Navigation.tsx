@@ -6,7 +6,7 @@ export type NavigationItem<T extends string> = {
   icon: LucideIcon;
 };
 
-type NavigationProps<T extends string> = {
+type Props<T extends string> = {
   items: readonly NavigationItem<T>[];
   activeSection: T;
   onChange: (section: T) => void;
@@ -16,7 +16,7 @@ export function Navigation<T extends string>({
   items,
   activeSection,
   onChange,
-}: NavigationProps<T>) {
+}: Props<T>) {
   return (
     <nav
       aria-label="Seções"

@@ -40,3 +40,24 @@ export function formatCnpj(value: string): string {
     .replace(/\.(\d{3})(\d)/, ".$1/$2")
     .replace(/(\d{4})(\d)/, "$1-$2");
 }
+
+export function formatDate(
+  value: string,
+  options?: Intl.DateTimeFormatOptions,
+): string {
+  return new Date(`${value}T00:00:00`).toLocaleDateString("pt-BR", options);
+}
+
+export function formatDateTime(
+  value: string,
+  options?: Intl.DateTimeFormatOptions,
+): string {
+  return new Date(value).toLocaleString("pt-BR", options);
+}
+
+export function formatCurrency(value: number): string {
+  return value.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+}

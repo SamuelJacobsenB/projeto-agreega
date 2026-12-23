@@ -27,17 +27,13 @@ import { FilePreviewModal } from "../shared/FilePreviewModal";
 import { PhotoCard } from "../shared/PhotoCard";
 import { PhotoFileInput } from "../shared/PhotoFileInput";
 
-type StagePhotosSectionProps = {
+type Props = {
   projectId: string;
   stageId: string;
   isStaff: boolean;
 };
 
-export function StagePhotosSection({
-  projectId,
-  stageId,
-  isStaff,
-}: StagePhotosSectionProps) {
+export function StagePhotosSection({ projectId, stageId, isStaff }: Props) {
   const { notify } = useToast();
 
   const { photos, isLoading, error, refetch } = useStagePhotos(stageId);
@@ -144,6 +140,7 @@ export function StagePhotosSection({
         key={preview?.id ?? "closed"}
         isOpen={!!preview}
         title={preview?.description || "Foto da etapa"}
+        requestKey={preview?.id}
         fetchFile={() =>
           preview
             ? photoService.getFile(preview.id)

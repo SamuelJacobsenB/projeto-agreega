@@ -16,9 +16,7 @@ export const documentApprovalService = {
     apiRequest<DocumentApproval>(api.get(`/document-approvals/${id}`)),
 
   create: (dto: CreateDocumentApprovalDto) =>
-    apiRequest<DocumentApproval>(
-      api.post("/document-approvals", dto),
-    ),
+    apiRequest<DocumentApproval>(api.post("/document-approvals", dto)),
 
   review: (id: string, dto: ReviewDocumentApprovalDto) =>
     apiRequest<DocumentApproval>(

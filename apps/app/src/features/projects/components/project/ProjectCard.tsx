@@ -12,12 +12,12 @@ import {
 } from "../../utils";
 import { ProjectCover } from "./ProjectCover";
 
-type ProjectCardProps = {
+type Props = {
   project: Project;
   coverId?: string;
 };
 
-export function ProjectCard({ project, coverId }: ProjectCardProps) {
+export function ProjectCard({ project, coverId }: Props) {
   const { stages, isLoading, error } = useProjectStages(project.id);
 
   const progress = calculateProjectProgress(project.status, stages);

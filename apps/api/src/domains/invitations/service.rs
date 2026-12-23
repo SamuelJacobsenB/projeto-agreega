@@ -54,8 +54,15 @@ impl Service {
         let password_hash = PasswordService::hash_password(&dto.password)?;
         let token_hash = TokenService::hash_token(&dto.token);
 
-        Repository::accept_invitation(pool, &token_hash, &dto.name, &dto.phone, &password_hash)
-            .await
+        Repository::accept_invitation(
+            pool,
+            &token_hash,
+            &dto.name,
+            &dto.phone,
+            dto.cpf.as_deref(),
+            &password_hash,
+        )
+        .await
     }
 
     pub async fn delete_invitation(pool: &PgPool, id: Uuid, deleted_by: Uuid) -> AppResult<()> {

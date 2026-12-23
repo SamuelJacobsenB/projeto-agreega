@@ -20,7 +20,7 @@ import { getApiError } from "@/lib";
 
 import { DocumentCard } from "../documents/DocumentCard";
 
-type TaskDocumentsSectionProps = {
+type Props = {
   projectId: string;
   stageId: string;
   taskId: string;
@@ -32,7 +32,7 @@ export function TaskDocumentsSection({
   stageId,
   taskId,
   isStaff,
-}: TaskDocumentsSectionProps) {
+}: Props) {
   const { notify } = useToast();
 
   const { documents, isLoading, error, refetch } = useTaskDocuments(taskId);

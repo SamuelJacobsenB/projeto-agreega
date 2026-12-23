@@ -25,12 +25,12 @@ import { FilePreviewModal } from "../shared/FilePreviewModal";
 import { PhotoCard } from "../shared/PhotoCard";
 import { PhotoFileInput } from "../shared/PhotoFileInput";
 
-type ProjectGalleryProps = {
+type Props = {
   projectId: string;
   isStaff: boolean;
 };
 
-export function ProjectGallery({ projectId, isStaff }: ProjectGalleryProps) {
+export function ProjectGallery({ projectId, isStaff }: Props) {
   const { notify } = useToast();
 
   const { images, isLoading, error, refetch } = useProjectImages(projectId);
@@ -214,6 +214,7 @@ export function ProjectGallery({ projectId, isStaff }: ProjectGalleryProps) {
         key={preview?.id ?? "closed"}
         isOpen={!!preview}
         title={preview ? `Imagem ${images.indexOf(preview) + 1}` : ""}
+        requestKey={preview?.id}
         fetchFile={() =>
           preview
             ? projectImageService.getFile(preview.id)

@@ -2,6 +2,7 @@ import { Trash } from "lucide-react";
 
 import { Button } from "@/components";
 import type { Invitation } from "@/features/invitations";
+
 import { RoleBadge } from "./RoleBadge";
 
 type Props = {

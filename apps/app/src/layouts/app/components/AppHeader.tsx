@@ -6,7 +6,7 @@ import type { UserRole } from "@/features/users";
 import { navigation } from "../constants";
 import { getInitials } from "../utils";
 
-type AppHeaderProps = {
+type Props = {
   userName: string;
   role: UserRole;
   theme: "light" | "dark";
@@ -20,7 +20,7 @@ export function AppHeader({
   theme,
   onToggleTheme,
   onOpenMobileMenu,
-}: AppHeaderProps) {
+}: Props) {
   const { pathname } = useLocation();
 
   const activeItem = navigation[role].find((item) =>

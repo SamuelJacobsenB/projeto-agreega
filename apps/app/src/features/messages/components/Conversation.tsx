@@ -23,12 +23,12 @@ import type { Message } from "../types";
 
 import { MessageBubble } from "./MessageBubble";
 
-type ConversationProps = {
+type Props = {
   project: Project;
   userId: string;
 };
 
-export function Conversation({ project, userId }: ConversationProps) {
+export function Conversation({ project, userId }: Props) {
   const { notify } = useToast();
 
   const { messages, isLoading, error, refetch } = useProjectMessages(

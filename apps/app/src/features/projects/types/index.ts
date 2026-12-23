@@ -9,11 +9,7 @@ export type ProjectType =
   | "consulting"
   | "other";
 export type ProjectStatus =
-  | "planning"
-  | "in_progress"
-  | "paused"
-  | "completed"
-  | "cancelled";
+  "planning" | "in_progress" | "paused" | "completed" | "cancelled";
 
 export type Project = {
   id: string;

@@ -98,6 +98,7 @@ export function DocumentCardDetails({
         <DocumentComments
           versionId={selectedVersion?.id}
           versionNumber={selectedVersion?.version}
+          isStaff={isStaff}
         />
       </div>
     </details>

@@ -1,3 +1,1 @@
-export function formatDate(date: string) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString("pt-BR");
-}
+export { formatDate } from "@/lib";

@@ -33,6 +33,8 @@ pub struct DashboardProjectDto {
 #[derive(Serialize, FromRow)]
 pub struct DashboardTaskDto {
     pub id: Uuid,
+    pub project_id: Uuid,
+    pub stage_id: Uuid,
     pub title: String,
     pub status: String,
     pub due_date: Option<NaiveDate>,

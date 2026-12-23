@@ -51,7 +51,7 @@ pub fn invitation(token: &str) -> String {
                     </p>
 
                     <a
-                        href="https://app.agreega.com.br/invitations/accept?token={token}"
+                        href="https://app.agreega.com.br/convite/aceitar?token={token}"
                         style="
                             display: inline-block;
                             padding: 13px 22px;

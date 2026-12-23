@@ -25,6 +25,7 @@ import { getApiError } from "@/lib";
 import { FilePreviewModal } from "../shared/FilePreviewModal";
 import { DocumentCardDetails } from "./DocumentCardDetails";
 import { DocumentCardHeader } from "./DocumentCardHeader";
+import { DocumentComments } from "./DocumentComments";
 
 type Props = {
   document: Document;
@@ -63,7 +64,6 @@ export function DocumentCard({ document, isStaff }: Props) {
     useReviewDocumentApproval();
 
   const { deleteDocument, isPending: isDeleting } = useDeleteDocument();
-
   const [previewVersionId, setPreviewVersionId] = useState("");
   const [selectedVersionId, setSelectedVersionId] = useState("");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -176,6 +176,14 @@ export function DocumentCard({ document, isStaff }: Props) {
     void executeReview();
   }
 
+  function closePreview() {
+    setPreviewVersionId("");
+  }
+
+  const previewVersion = sortedVersions.find(
+    (version) => version.id === previewVersionId,
+  );
+
   return (
     <>
       <article className="w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
@@ -216,8 +224,17 @@ export function DocumentCard({ document, isStaff }: Props) {
           key={previewVersionId || "closed"}
           isOpen={Boolean(previewVersionId)}
           title={document.name}
+          requestKey={previewVersionId}
           fetchFile={() => documentVersionService.getFile(previewVersionId)}
-          onClose={() => setPreviewVersionId("")}
+          onClose={closePreview}
+          sidePanel={
+            <DocumentComments
+              versionId={previewVersionId}
+              versionNumber={previewVersion?.version}
+              isStaff={isStaff}
+              variant="panel"
+            />
+          }
         />
       </article>
 

@@ -79,7 +79,7 @@ export function AcceptInvitationPage() {
             required
             minLength={2}
             maxLength={100}
-            placeholder="seu@email.com"
+            placeholder="Seu nome completo"
             error={error?.fields?.name}
             value={name}
             onChange={(event) => setName(event.target.value)}

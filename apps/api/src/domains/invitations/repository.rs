@@ -143,6 +143,7 @@ impl Repository {
         token_hash: &str,
         name: &str,
         phone: &str,
+        cpf: Option<&str>,
         password_hash: &str,
     ) -> AppResult<User> {
         let mut transaction = pool
@@ -173,11 +174,12 @@ impl Repository {
                 name,
                 email,
                 phone,
+                cpf,
                 password_hash,
                 role,
                 client_id
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             RETURNING *
             "#,
         )
@@ -185,6 +187,7 @@ impl Repository {
         .bind(name.trim())
         .bind(invitation.email)
         .bind(phone)
+        .bind(cpf)
         .bind(password_hash)
         .bind(invitation.role)
         .bind(invitation.client_id)
@@ -197,7 +200,7 @@ impl Repository {
                 .as_deref()
                 == Some("23505")
             {
-                AppError::Conflict("E-mail ou telefone já cadastrado.".to_string())
+                AppError::Conflict("E-mail, telefone ou CPF já cadastrado.".to_string())
             } else {
                 AppError::Database("Falha ao criar usuário nos dados.".to_string())
             }

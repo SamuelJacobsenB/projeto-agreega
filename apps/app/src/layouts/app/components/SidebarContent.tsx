@@ -7,7 +7,7 @@ import { Button } from "@/components";
 import { navigation, type UserRole } from "../constants";
 import { getInitials } from "../utils";
 
-type SidebarContentProps = {
+type Props = {
   userName: string;
   email: string;
   role: UserRole;
@@ -25,7 +25,7 @@ export function SidebarContent({
   openConfirmLogoutModal,
   onNavigate,
   onClose,
-}: SidebarContentProps) {
+}: Props) {
   const navigationItems = navigation[role];
 
   return (

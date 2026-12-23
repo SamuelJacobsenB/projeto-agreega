@@ -4,17 +4,13 @@ import type { Project } from "../../types";
 import { formatDate, projectStatusLabels } from "../../utils";
 import { ProjectCover } from "./ProjectCover";
 
-type ProjectOverviewProps = {
+type Props = {
   project: Project;
   coverId?: string;
   progress: number | null;
 };
 
-export function ProjectOverview({
-  project,
-  coverId,
-  progress,
-}: ProjectOverviewProps) {
+export function ProjectOverview({ project, coverId, progress }: Props) {
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="grid min-w-0 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">

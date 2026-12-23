@@ -146,6 +146,8 @@ impl Repository {
             r#"
                 SELECT
                     t.id,
+                    p.id AS project_id,
+                    s.id AS stage_id,
                     t.title,
                     t.status::text AS status,
                     t.due_date,

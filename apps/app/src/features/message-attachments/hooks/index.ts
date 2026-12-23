@@ -35,8 +35,13 @@ export function useCreateMessageAttachment() {
 export function useDeleteMessageAttachment() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ messageId, fileId }: { messageId: string; fileId: string }) =>
-      messageAttachmentService.delete(messageId, fileId),
+    mutationFn: ({
+      messageId,
+      fileId,
+    }: {
+      messageId: string;
+      fileId: string;
+    }) => messageAttachmentService.delete(messageId, fileId),
     onSuccess: (_response, { messageId }) =>
       queryClient.invalidateQueries({
         queryKey: messageAttachmentQueryKeys.byMessage(messageId),

@@ -21,13 +21,13 @@ import { getApiError } from "@/lib";
 
 import { workStatusConfig } from "../../utils";
 
-type StageHeaderProps = {
+type Props = {
   stage: Stage;
   projectPath: string;
   isStaff: boolean;
 };
 
-export function StageHeader({ stage, projectPath, isStaff }: StageHeaderProps) {
+export function StageHeader({ stage, projectPath, isStaff }: Props) {
   const navigate = useNavigate();
 
   const { notify } = useToast();

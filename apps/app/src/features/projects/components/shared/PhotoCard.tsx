@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
-
 import { Eye, GripVertical, ImagePlus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components";
+import { useObjectUrl } from "@/hooks";
 
-type PhotoCardReorderProps = {
+type ReorderProps = {
   disabled?: boolean;
   isDragging?: boolean;
   isDragOver?: boolean;
@@ -14,7 +13,7 @@ type PhotoCardReorderProps = {
   onDragEnd: () => void;
 };
 
-type PhotoCardProps = {
+type Props = {
   id: string;
   fetchFile: (id: string) => Promise<Blob>;
   alt: string;
@@ -27,7 +26,7 @@ type PhotoCardProps = {
   deleteLabel?: string;
   previewButtonText?: string;
   previewButtonVariant?: "ghost" | "outline";
-  reorder?: PhotoCardReorderProps;
+  reorder?: ReorderProps;
 };
 
 export function PhotoCard({
@@ -44,40 +43,14 @@ export function PhotoCard({
   previewButtonText,
   previewButtonVariant = "ghost",
   reorder,
-}: PhotoCardProps) {
-  const [loadedFile, setLoadedFile] = useState<{
-    id: string;
-    url: string;
-    hasError: boolean;
-  }>({ id: "", url: "", hasError: false });
+}: Props) {
+  const {
+    url: resolvedSrc,
+    error: hasError,
+    markError,
+  } = useObjectUrl(() => fetchFile(id), id);
 
   const isDraggable = !!reorder && !reorder.disabled;
-  const isCurrentFile = loadedFile.id === id;
-  const hasError = isCurrentFile && loadedFile.hasError;
-  const resolvedSrc = isCurrentFile ? loadedFile.url : "";
-
-  useEffect(() => {
-    let active = true;
-    let objectUrl = "";
-
-    void fetchFile(id)
-      .then((blob) => {
-        if (!active) return;
-        objectUrl = URL.createObjectURL(blob);
-        setLoadedFile({ id, url: objectUrl, hasError: false });
-      })
-      .catch(() => {
-        if (active) {
-          setLoadedFile({ id, url: "", hasError: true });
-        }
-      });
-
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [fetchFile, id]);
-
   return (
     <li
       draggable={isDraggable}
@@ -119,13 +92,7 @@ export function PhotoCard({
               alt={alt}
               className="size-full object-cover transition-transform duration-300 group-hover/image:scale-[1.03]"
               loading="lazy"
-              onError={() =>
-                setLoadedFile({
-                  id,
-                  url: resolvedSrc,
-                  hasError: true,
-                })
-              }
+              onError={markError}
             />
           ) : (
             <div className="flex size-full items-center justify-center">

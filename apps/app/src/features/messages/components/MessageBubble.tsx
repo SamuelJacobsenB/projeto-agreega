@@ -4,7 +4,7 @@ import { Button } from "@/components";
 
 import type { Message } from "../types";
 
-type MessageBubbleProps = {
+type Props = {
   message: Message;
   isOwn: boolean;
   isDeletePending: boolean;
@@ -18,7 +18,7 @@ export function MessageBubble({
   isDeletePending,
   onEdit,
   onRemove,
-}: MessageBubbleProps) {
+}: Props) {
   const date = new Date(message.created_at);
 
   return (

@@ -4,7 +4,6 @@ import { ErrorFallback, LoadingFallback } from "@/components";
 import { useAuth } from "@/hooks";
 
 import {
-  DashboardAlerts,
   DashboardHeader,
   DashboardPanel,
   DashboardProjectList,
@@ -15,8 +14,9 @@ import {
 import { useDashboard } from "../hooks";
 
 export function DashboardPage() {
-  const { data: response, isLoading, error, refetch } = useDashboard();
   const { session } = useAuth();
+
+  const { data, isLoading, error, refetch } = useDashboard();
 
   const isClient = session?.user?.role === "client";
 
@@ -29,7 +29,7 @@ export function DashboardPage() {
     );
   }
 
-  if (error || !response?.data) {
+  if (error || !data) {
     return (
       <ErrorFallback
         title="Não foi possível carregar o dashboard"
@@ -39,7 +39,7 @@ export function DashboardPage() {
     );
   }
 
-  const { statistics, projects, tasks } = response.data;
+  const { statistics, projects, tasks } = data;
 
   return (
     <div className="space-y-8">
@@ -50,12 +50,9 @@ export function DashboardPage() {
 
       <StatisticsCards statistics={statistics} isClient={isClient} />
 
-      <section
-        className={`grid gap-6 ${
-          isClient ? "xl:grid-cols-3" : "xl:grid-cols-2"
-        }`}
-      >
+      <section className="grid gap-6 xl:grid-cols-3">
         <DashboardPanel
+          id="dashboard-projects"
           title={isClient ? "Seus projetos" : "Projetos em andamento"}
           description={
             isClient
@@ -63,12 +60,13 @@ export function DashboardPage() {
               : "Acompanhe os projetos ativos vinculados à sua conta."
           }
           icon={FolderKanban}
-          className={isClient ? "xl:col-span-2" : undefined}
+          className="order-2 sm:order-2 xl:order-1 xl:col-span-2"
         >
           <DashboardProjectList projects={projects} isClient={isClient} />
         </DashboardPanel>
 
         <DashboardPanel
+          id="dashboard-tasks"
           title={isClient ? "Próximas atividades" : "Minhas tarefas"}
           description={
             isClient
@@ -76,12 +74,11 @@ export function DashboardPage() {
               : "Acompanhe as atividades atribuídas a você."
           }
           icon={ListTodo}
+          className="order-first h-fit sm:order-first xl:order-2"
         >
-          <DashboardTaskList tasks={tasks} />
+          <DashboardTaskList tasks={tasks} isClient={isClient} />
         </DashboardPanel>
       </section>
-
-      <DashboardAlerts overdueTasks={statistics.overdue_tasks} />
     </div>
   );
 }

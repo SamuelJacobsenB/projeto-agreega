@@ -17,6 +17,4 @@ export type Notification = {
   created_at: string;
 };
 export type NotificationQuery = z.infer<typeof notificationQuerySchema>;
-export type UpdateNotificationDto = z.infer<
-  typeof updateNotificationSchema
->;
+export type UpdateNotificationDto = z.infer<typeof updateNotificationSchema>;

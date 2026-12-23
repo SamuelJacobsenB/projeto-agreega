@@ -1,7 +1,11 @@
-import { Building2, CalendarDays, MapPin } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+
+import { ArrowUpRight, Building2, CalendarDays, MapPin } from "lucide-react";
 
 import { api } from "@/api";
+import { formatDate } from "@/lib";
+import { paths } from "@/routes/paths";
 
 import type { DashboardProject } from "../types";
 import { DashboardEmptyState } from "./DashboardEmptyState";
@@ -18,15 +22,6 @@ const projectStatusLabels: Record<DashboardProject["status"], string> = {
   completed: "Concluído",
   cancelled: "Cancelado",
 };
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(value));
-}
 
 export function DashboardProjectList({ projects, isClient }: Props) {
   if (projects.length === 0) {
@@ -50,21 +45,32 @@ export function DashboardProjectList({ projects, isClient }: Props) {
     <ul className="grid gap-4 p-4 sm:grid-cols-2">
       {projects.map((project) => (
         <li key={project.id}>
-          <article className="h-full overflow-hidden rounded-xl border border-border bg-background">
+          <Link
+            to={paths.app.projects.details.replace(":projectId", project.id)}
+            className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-background transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <ProjectCover project={project} />
 
-            <div className="space-y-4 p-4">
-              <div className="min-w-0">
-                <h3 className="truncate font-semibold">{project.name}</h3>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <MapPin size={14} aria-hidden="true" />
-                  <span className="truncate">
-                    {project.city}, {project.state}
-                  </span>
-                </p>
+            <div className="flex flex-1 flex-col space-y-4 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="truncate font-semibold">{project.name}</h3>
+                  <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <MapPin size={14} aria-hidden="true" />
+                    <span className="truncate">
+                      {project.city}, {project.state}
+                    </span>
+                  </p>
+                </div>
+
+                <ArrowUpRight
+                  size={18}
+                  className="shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                  aria-hidden="true"
+                />
               </div>
 
-              <div>
+              <div className="mt-auto">
                 <div className="mb-2 flex items-center justify-between gap-3 text-xs">
                   <span className="text-muted-foreground">Progresso</span>
                   <span className="font-medium">
@@ -99,12 +105,18 @@ export function DashboardProjectList({ projects, isClient }: Props) {
                 <div className="flex items-center gap-2 border-t border-border pt-3">
                   <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <CalendarDays size={13} aria-hidden="true" />
-                    Previsão: {formatDate(project.estimated_end_date)}
+                    Previsão:{" "}
+                    {formatDate(project.estimated_end_date, {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                      timeZone: "UTC",
+                    })}
                   </p>
                 </div>
               )}
             </div>
-          </article>
+          </Link>
         </li>
       ))}
     </ul>

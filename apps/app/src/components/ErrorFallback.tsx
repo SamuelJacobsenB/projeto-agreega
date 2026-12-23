@@ -2,7 +2,7 @@ import { AlertTriangle } from "lucide-react";
 
 import { Button } from "./Button";
 
-type ErrorFallbackProps = {
+type Props = {
   title?: string;
   description?: string;
   onRetry: () => void;
@@ -16,7 +16,7 @@ export function ErrorFallback({
   onRetry,
   retryText = "Tentar novamente",
   compact = false,
-}: ErrorFallbackProps) {
+}: Props) {
   return (
     <div
       role="alert"

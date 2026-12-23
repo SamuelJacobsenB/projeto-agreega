@@ -9,12 +9,12 @@ import type { Task } from "@/features/tasks";
 
 import { formatDate, normalizeProgress, workStatusConfig } from "../../utils";
 
-type TaskDetailsSectionProps = {
+type Props = {
   task: Task;
   stage: Stage;
 };
 
-export function TaskDetailsSection({ task, stage }: TaskDetailsSectionProps) {
+export function TaskDetailsSection({ task, stage }: Props) {
   const progress = normalizeProgress(task.progress);
 
   const formattedDueDate = task.due_date

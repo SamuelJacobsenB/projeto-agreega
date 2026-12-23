@@ -1,4 +1,5 @@
 import { Button } from "@/components";
+import { formatDateTime } from "@/lib";
 import { Mail, MailCheck, Trash } from "lucide-react";
 import type { Notification } from "../types";
 
@@ -9,15 +10,6 @@ type Props = {
   onMark: (notification: Notification) => void;
   onRemove: (notification: Notification) => void;
 };
-
-function formatDate(date: string) {
-  return new Date(date).toLocaleString("pt-BR", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
 
 function formatLabel(value: string) {
   return value.replaceAll("_", " ");
@@ -71,7 +63,12 @@ export function NotificationCard({
               dateTime={notification.created_at}
               className="text-xs text-muted-foreground"
             >
-              {formatDate(notification.created_at)}
+              {formatDateTime(notification.created_at, {
+                day: "2-digit",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
             </time>
 
             <div

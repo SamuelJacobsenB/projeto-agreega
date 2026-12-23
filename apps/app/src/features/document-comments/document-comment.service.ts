@@ -9,15 +9,12 @@ import type {
 export const documentCommentService = {
   listByVersion: (versionId: string) =>
     apiRequest<DocumentComment[]>(
-      api.get(`/document-versions/document-version/${versionId}/comments`),
+      api.get(`/document-versions/document-version/${versionId}`),
     ),
 
   create: (versionId: string, dto: CreateDocumentCommentDto) =>
     apiRequest<DocumentComment>(
-      api.post(
-        `/document-versions/document-version/${versionId}/comments`,
-        dto,
-      ),
+      api.post(`/document-versions/document-version/${versionId}`, dto),
     ),
 
   update: (versionId: string, id: string, dto: UpdateDocumentCommentDto) =>

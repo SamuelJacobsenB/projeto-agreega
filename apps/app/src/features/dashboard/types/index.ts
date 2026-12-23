@@ -17,6 +17,8 @@ export type DashboardProject = {
 
 export type DashboardTask = {
   id: string;
+  project_id: string;
+  stage_id: string;
   title: string;
   status: "pending" | "in_progress" | "blocked";
   due_date: string | null;

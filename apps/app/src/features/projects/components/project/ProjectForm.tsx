@@ -9,7 +9,7 @@ import { useCreateProject, useUpdateProject } from "../../hooks";
 import type { Project, ProjectStatus, ProjectType } from "../../types";
 import { projectStatusLabels } from "../../utils";
 
-type ProjectFormProps = {
+type Props = {
   editing: Project | null;
   onCancel?: () => void;
   onSaved: () => void;
@@ -34,7 +34,7 @@ export function ProjectForm({
   onCancel,
   onSaved,
   variant = "card",
-}: ProjectFormProps) {
+}: Props) {
   const { notify } = useToast();
   const { clients } = useClients();
 

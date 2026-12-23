@@ -33,15 +33,12 @@ function getStagePeriod(stage: Stage) {
   return null;
 }
 
-type ProjectStagesSectionProps = {
+type Props = {
   projectId: string;
   isStaff: boolean;
 };
 
-export function ProjectStagesSection({
-  projectId,
-  isStaff,
-}: ProjectStagesSectionProps) {
+export function ProjectStagesSection({ projectId, isStaff }: Props) {
   const { notify } = useToast();
 
   const { stages, isLoading, error, refetch } = useProjectStages(projectId);

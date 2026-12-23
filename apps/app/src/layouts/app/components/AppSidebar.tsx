@@ -3,7 +3,7 @@ import type { UserRole } from "@/features/users";
 
 import { SidebarContent } from "./SidebarContent";
 
-type AppSidebarProps = {
+type Props = {
   userName: string;
   email: string;
   role: UserRole;
@@ -17,7 +17,7 @@ export function AppSidebar({
   isMobileMenuOpen,
   onCloseMobileMenu,
   ...props
-}: AppSidebarProps) {
+}: Props) {
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar text-sidebar-foreground lg:flex">

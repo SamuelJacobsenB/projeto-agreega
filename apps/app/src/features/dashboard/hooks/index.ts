@@ -12,7 +12,7 @@ export function useDashboard() {
   const userId = session?.user?.id;
   const isClient = role === "client";
 
-  return useQuery({
+  const { data, ...query } = useQuery({
     queryKey: isClient
       ? dashboardQueryKeys.client(userId ?? "")
       : dashboardQueryKeys.staff(userId ?? ""),
@@ -21,4 +21,6 @@ export function useDashboard() {
 
     enabled: !!role && !!userId,
   });
+
+  return { data: data?.data, ...query };
 }

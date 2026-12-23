@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 type Props = {
+  id?: string;
   title: string;
   description?: string;
   icon?: LucideIcon;
@@ -9,6 +10,7 @@ type Props = {
 };
 
 export function DashboardPanel({
+  id,
   title,
   description,
   icon: Icon,
@@ -17,6 +19,7 @@ export function DashboardPanel({
 }: Props) {
   return (
     <section
+      id={id}
       className={`overflow-hidden rounded-xl border border-border bg-card ${className ?? ""}`}
     >
       <header className="flex items-center justify-between gap-4 border-b border-border px-5 py-4">

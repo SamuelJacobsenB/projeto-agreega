@@ -26,7 +26,7 @@ import { FilePreviewModal } from "../shared/FilePreviewModal";
 import { PhotoCard } from "../shared/PhotoCard";
 import { PhotoFileInput } from "../shared/PhotoFileInput";
 
-type TaskPhotosSectionProps = {
+type Props = {
   projectId: string;
   stageId: string;
   taskId: string;
@@ -38,7 +38,7 @@ export function TaskPhotosSection({
   stageId,
   taskId,
   isStaff,
-}: TaskPhotosSectionProps) {
+}: Props) {
   const { photos, isLoading, error, refetch } = useTaskPhotos(taskId);
   const { createPhoto, isPending: isCreatePhotoPending } = useCreatePhoto();
   const { deletePhoto, isPending: isDeletePhotoPending } = useDeletePhoto();
@@ -141,6 +141,7 @@ export function TaskPhotosSection({
         key={preview?.id ?? "closed"}
         isOpen={!!preview}
         title={preview?.description || "Imagem da tarefa"}
+        requestKey={preview?.id}
         fetchFile={() =>
           preview
             ? photoService.getFile(preview.id)

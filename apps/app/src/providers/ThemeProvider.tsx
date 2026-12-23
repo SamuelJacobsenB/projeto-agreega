@@ -58,8 +58,6 @@ export function ThemeProvider({ children }: Props) {
       setSystemTheme(event.matches ? "dark" : "light");
     }
 
-    setSystemTheme(mediaQuery.matches ? "dark" : "light");
-
     mediaQuery.addEventListener("change", handleChange);
 
     return () => {

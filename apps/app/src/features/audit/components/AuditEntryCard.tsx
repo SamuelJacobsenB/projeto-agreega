@@ -1,12 +1,10 @@
+import { formatDateTime } from "@/lib";
+
 import type { AuditLog } from "../types";
 
 type Props = {
   entry: AuditLog;
 };
-
-function formatDate(date: string) {
-  return new Date(date).toLocaleString("pt-BR");
-}
 
 function formatLabel(value: string) {
   return value
@@ -35,7 +33,7 @@ export function AuditEntryCard({ entry }: Props) {
         </div>
 
         <time className="text-xs text-muted-foreground">
-          {formatDate(entry.created_at)}
+          {formatDateTime(entry.created_at)}
         </time>
       </div>
 

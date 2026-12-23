@@ -6,6 +6,5 @@ export const projectImageQueryKeys = {
   cover: (projectId: string) =>
     [...projectImageQueryKeys.all, "cover", projectId] as const,
   detail: (id: string) => [...projectImageQueryKeys.all, "detail", id] as const,
-  file: (id: string) =>
-    [...projectImageQueryKeys.detail(id), "file"] as const,
+  file: (id: string) => [...projectImageQueryKeys.detail(id), "file"] as const,
 };

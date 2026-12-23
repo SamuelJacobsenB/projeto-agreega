@@ -3,5 +3,9 @@ export const messageAttachmentQueryKeys = {
   byMessage: (messageId: string) =>
     [...messageAttachmentQueryKeys.all, "message", messageId] as const,
   file: (messageId: string, fileId: string) =>
-    [...messageAttachmentQueryKeys.byMessage(messageId), "file", fileId] as const,
+    [
+      ...messageAttachmentQueryKeys.byMessage(messageId),
+      "file",
+      fileId,
+    ] as const,
 };

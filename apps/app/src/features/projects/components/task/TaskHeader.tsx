@@ -22,13 +22,13 @@ import { getApiError } from "@/lib";
 
 import { formatDate, workStatusConfig } from "../../utils";
 
-type TaskHeaderProps = {
+type Props = {
   task: Task;
   stagePath: string;
   isStaff: boolean;
 };
 
-export function TaskHeader({ task, stagePath, isStaff }: TaskHeaderProps) {
+export function TaskHeader({ task, stagePath, isStaff }: Props) {
   const navigate = useNavigate();
 
   const { notify } = useToast();
