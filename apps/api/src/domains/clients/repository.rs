@@ -220,25 +220,60 @@ impl Repository {
         let client = sqlx::query_as::<_, Client>(
             r#"
             UPDATE clients
-            SET company_name = COALESCE($1, company_name),
-                cnpj = COALESCE($2, cnpj),
-                phone = COALESCE($3, phone),
-                email = COALESCE($4, email),
-                address = COALESCE($5, address),
-                city = COALESCE($6, city),
-                state = COALESCE($7, state),
+            SET company_name = CASE WHEN $1 THEN $2 ELSE company_name END,
+                cnpj = CASE WHEN $3 THEN $4 ELSE cnpj END,
+                phone = CASE WHEN $5 THEN $6 ELSE phone END,
+                email = CASE WHEN $7 THEN $8 ELSE email END,
+                address = CASE WHEN $9 THEN $10 ELSE address END,
+                city = CASE WHEN $11 THEN $12 ELSE city END,
+                state = CASE WHEN $13 THEN $14 ELSE state END,
                 updated_at = NOW()
-            WHERE id = $8
+            WHERE id = $15
             RETURNING *
             "#,
         )
-        .bind(&dto.company_name)
-        .bind(&dto.cnpj)
-        .bind(&dto.phone)
-        .bind(&dto.email)
-        .bind(&dto.address)
-        .bind(&dto.city)
-        .bind(&dto.state)
+        .bind(dto.company_name.is_some())
+        .bind(
+            dto.company_name
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
+        .bind(dto.cnpj.is_some())
+        .bind(
+            dto.cnpj
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
+        .bind(dto.phone.is_some())
+        .bind(
+            dto.phone
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
+        .bind(dto.email.is_some())
+        .bind(
+            dto.email
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
+        .bind(dto.address.is_some())
+        .bind(
+            dto.address
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
+        .bind(dto.city.is_some())
+        .bind(
+            dto.city
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
+        .bind(dto.state.is_some())
+        .bind(
+            dto.state
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
         .bind(id)
         .fetch_optional(&mut *transaction)
         .await

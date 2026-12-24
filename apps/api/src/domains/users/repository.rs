@@ -106,14 +106,26 @@ impl Repository {
         let user = sqlx::query_as::<_, User>(
             r#"
                 UPDATE users
-                SET name = $1, phone = $2, cpf = $3
-                WHERE id = $4
+                SET name = COALESCE($1, name),
+                    phone = CASE WHEN $2 THEN $3 ELSE phone END,
+                    cpf = CASE WHEN $4 THEN $5 ELSE cpf END
+                WHERE id = $6
                 RETURNING *
             "#,
         )
         .bind(&dto.name)
-        .bind(&dto.phone)
-        .bind(&dto.cpf)
+        .bind(dto.phone.is_some())
+        .bind(
+            dto.phone
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
+        .bind(dto.cpf.is_some())
+        .bind(
+            dto.cpf
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
         .bind(id)
         .fetch_optional(&mut *transaction)
         .await

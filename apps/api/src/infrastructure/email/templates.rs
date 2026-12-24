@@ -144,7 +144,7 @@ pub fn password_reset(app_url: &str, token: &str) -> String {
         </p>
 
         <a
-            href="{app_url}/password-reset?token={token}"
+            href="{app_url}/redefinir-senha/confirmar?token={token}"
             style="
                 display: inline-block;
                 padding: 13px 22px;

@@ -6,7 +6,7 @@ export const AuditPage = lazy(() =>
   })),
 );
 export const ClientsPage = lazy(() =>
-  import("@/features/clients/pages").then((module) => ({
+  import("@/features/clients/pages/ClientsPage").then((module) => ({
     default: module.ClientsPage,
   })),
 );

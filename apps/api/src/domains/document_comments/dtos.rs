@@ -32,11 +32,14 @@ pub struct UpdateDocumentCommentRequestDto {
     pub content: Option<String>,
 
     #[validate(range(min = 1, message = "A página deve ser maior ou igual a 1."))]
-    pub page: Option<i16>,
+    #[serde(default)]
+    pub page: Option<Option<i16>>,
     #[validate(range(min = 0.0, message = "A posição X não pode ser negativa."))]
-    pub position_x: Option<f32>,
+    #[serde(default)]
+    pub position_x: Option<Option<f32>>,
     #[validate(range(min = 0.0, message = "A posição Y não pode ser negativa."))]
-    pub position_y: Option<f32>,
+    #[serde(default)]
+    pub position_y: Option<Option<f32>>,
 }
 
 #[derive(Serialize)]

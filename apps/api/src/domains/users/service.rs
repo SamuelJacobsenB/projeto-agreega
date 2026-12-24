@@ -33,7 +33,7 @@ impl Service {
         dto: &UpdateUserRequestDto,
         updated_by: Uuid,
     ) -> AppResult<User> {
-        if let Some(phone) = &dto.phone {
+        if let Some(phone) = dto.phone.as_ref().and_then(|value| value.as_deref()) {
             if let Some(existing_user) = Repository::find_by_phone(pool, phone).await? {
                 if existing_user.id != id {
                     return Err(crate::response::AppError::Conflict(
@@ -43,7 +43,7 @@ impl Service {
             }
         }
 
-        if let Some(cpf) = &dto.cpf {
+        if let Some(cpf) = dto.cpf.as_ref().and_then(|value| value.as_deref()) {
             if let Some(existing_user) = Repository::find_by_cpf(pool, cpf).await? {
                 if existing_user.id != id {
                     return Err(crate::response::AppError::Conflict(

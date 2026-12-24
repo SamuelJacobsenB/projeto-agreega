@@ -16,8 +16,8 @@ pub struct RateLimitSettings {
 impl Default for RateLimitSettings {
     fn default() -> Self {
         Self {
-            general_requests_per_second: 2,
-            general_burst: 30,
+            general_requests_per_second: 10,
+            general_burst: 100,
             login_requests_per_minute: 5,
             password_reset_requests_per_minute: 3,
             session_refresh_requests_per_minute: 20,

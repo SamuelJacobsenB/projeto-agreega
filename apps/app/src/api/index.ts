@@ -1,6 +1,35 @@
 import axios from "axios";
 
-import { tokenStorage } from "@/lib/auth";
+import { notifyAuthSessionInvalid, tokenStorage } from "@/lib/auth";
+import type { ApiResponse } from "@/types";
+
+type AuthTokenResponse = {
+  access_token: string;
+  expires_at: string;
+};
+
+let refreshPromise: Promise<AuthTokenResponse> | null = null;
+
+function refreshAuthToken() {
+  if (!refreshPromise) {
+    refreshPromise = api
+      .post<ApiResponse<AuthTokenResponse>>("/auth/refresh")
+      .then(({ data: response }) => {
+        const authToken = response.data;
+
+        if (!authToken) {
+          throw new Error("Resposta de renovação inválida.");
+        }
+
+        return authToken;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+}
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -33,7 +62,7 @@ api.interceptors.response.use(
 
     const url = originalRequest.url ?? "";
 
-    const excludedRoutes = ["/auth/login", "/auth/refresh", "/auth/logout"];
+    const excludedRoutes = ["/auth/login", "/auth/refresh"];
 
     if (
       originalRequest._retry ||
@@ -45,15 +74,20 @@ api.interceptors.response.use(
     originalRequest._retry = true;
 
     try {
-      const { data } = await api.post("/auth/refresh");
+      const authToken = await refreshAuthToken();
 
-      tokenStorage.set(data.access_token, new Date(data.expires_at));
+      tokenStorage.set(
+        authToken.access_token,
+        new Date(authToken.expires_at),
+      );
 
-      originalRequest.headers.Authorization = `Bearer ${data.access_token}`;
+      originalRequest.headers.Authorization =
+        `Bearer ${authToken.access_token}`;
 
       return api(originalRequest);
     } catch (refreshError) {
       tokenStorage.clear();
+      notifyAuthSessionInvalid();
 
       return Promise.reject(refreshError);
     }

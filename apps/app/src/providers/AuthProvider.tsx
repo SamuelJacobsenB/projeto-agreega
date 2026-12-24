@@ -4,6 +4,7 @@ import { api, apiRequest } from "@/api";
 import { AuthContext } from "@/contexts";
 import type { Client } from "@/features/clients";
 import type { User } from "@/features/users";
+import { AUTH_SESSION_INVALID_EVENT } from "@/lib/auth";
 
 import type { Session } from "../types";
 
@@ -42,6 +43,12 @@ export function AuthProvider({ children }: Props) {
   }, []);
 
   useEffect(() => {
+    function handleSessionInvalid() {
+      setSession(null);
+    }
+
+    window.addEventListener(AUTH_SESSION_INVALID_EVENT, handleSessionInvalid);
+
     async function initialize() {
       try {
         await refreshSession();
@@ -51,6 +58,13 @@ export function AuthProvider({ children }: Props) {
     }
 
     initialize();
+
+    return () => {
+      window.removeEventListener(
+        AUTH_SESSION_INVALID_EVENT,
+        handleSessionInvalid,
+      );
+    };
   }, [refreshSession]);
 
   const value = {

@@ -133,12 +133,12 @@ impl Repository {
             r#"
                 UPDATE tasks
                 SET title = COALESCE($2, title),
-                    description = COALESCE($3, description),
-                    weight = COALESCE($4, weight),
-                    progress = COALESCE($5, progress),
-                    status = COALESCE($6, status),
-                    assigned_to = COALESCE($7, assigned_to),
-                    due_date = COALESCE($8, due_date),
+                    description = CASE WHEN $3 THEN $4 ELSE description END,
+                    weight = COALESCE($5, weight),
+                    progress = COALESCE($6, progress),
+                    status = COALESCE($7, status),
+                    assigned_to = CASE WHEN $8 THEN $9 ELSE assigned_to END,
+                    due_date = CASE WHEN $10 THEN $11 ELSE due_date END,
                     updated_at = NOW()
                 WHERE id = $1
                 RETURNING *
@@ -146,12 +146,27 @@ impl Repository {
         )
         .bind(id)
         .bind(&dto.title)
-        .bind(&dto.description)
+        .bind(dto.description.is_some())
+        .bind(
+            dto.description
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
         .bind(dto.weight)
         .bind(dto.progress)
         .bind(dto.status)
-        .bind(dto.assigned_to)
-        .bind(dto.due_date)
+        .bind(dto.assigned_to.is_some())
+        .bind(
+            dto.assigned_to
+                .as_ref()
+                .and_then(|value| value.as_ref().copied()),
+        )
+        .bind(dto.due_date.is_some())
+        .bind(
+            dto.due_date
+                .as_ref()
+                .and_then(|value| value.as_ref().copied()),
+        )
         .fetch_optional(&mut *transaction)
         .await
         .map_err(|_| AppError::Database("Falha ao atualizar tarefa.".to_string()))?

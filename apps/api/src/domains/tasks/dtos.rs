@@ -31,7 +31,8 @@ pub struct UpdateTaskRequestDto {
     #[validate(custom(function = "crate::validation::validate_not_blank"))]
     pub title: Option<String>,
     #[validate(length(max = 1000, message = "Descrição não pode exceder 1000 caracteres."))]
-    pub description: Option<String>,
+    #[serde(default)]
+    pub description: Option<Option<String>>,
 
     #[validate(custom(function = "crate::validation::validate_positive_decimal"))]
     pub weight: Option<Decimal>,
@@ -39,8 +40,10 @@ pub struct UpdateTaskRequestDto {
     pub progress: Option<Decimal>,
     pub status: Option<TaskStatus>,
 
-    pub assigned_to: Option<Uuid>,
-    pub due_date: Option<NaiveDate>,
+    #[serde(default)]
+    pub assigned_to: Option<Option<Uuid>>,
+    #[serde(default)]
+    pub due_date: Option<Option<NaiveDate>>,
 }
 
 #[derive(Deserialize, Serialize, Validate)]

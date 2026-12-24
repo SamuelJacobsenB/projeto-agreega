@@ -7,6 +7,7 @@ import {
   useCreateDocumentComment,
   useDeleteDocumentComment,
   useDocumentComments,
+  useUpdateDocumentComment,
 } from "@/features/document-comments";
 import { useAuth, useToast } from "@/hooks";
 import { getApiError } from "@/lib";
@@ -28,6 +29,8 @@ export function DocumentComments({
   const { notify } = useToast();
 
   const [content, setContent] = useState("");
+  const [editingCommentId, setEditingCommentId] = useState("");
+  const [editingContent, setEditingContent] = useState("");
 
   const { comments, isLoading, error, refetch } = useDocumentComments(
     versionId ?? "",
@@ -36,6 +39,8 @@ export function DocumentComments({
     useCreateDocumentComment();
   const { deleteDocumentComment, isPending: isDeletingComment } =
     useDeleteDocumentComment();
+  const { updateDocumentComment, isPending: isUpdatingComment } =
+    useUpdateDocumentComment();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,6 +74,25 @@ export function DocumentComments({
       });
 
       notify.success("Comentário excluído.");
+    } catch (error) {
+      notify.error(getApiError(error).message);
+    }
+
+  }
+
+  async function saveComment(id: string) {
+    if (!versionId || !editingContent.trim()) return;
+
+    try {
+      await updateDocumentComment({
+        versionId,
+        id,
+        dto: { content: editingContent.trim() },
+      });
+
+      setEditingCommentId("");
+      setEditingContent("");
+      notify.success("Comentário atualizado.");
     } catch (error) {
       notify.error(getApiError(error).message);
     }
@@ -106,31 +130,91 @@ export function DocumentComments({
           }
         >
           {comments.map((comment) => {
-            const canDelete = isStaff || comment.user_id === session?.user?.id;
+            const canManage =
+              isStaff || comment.user_id === session?.user?.id;
+            const isEditing = editingCommentId === comment.id;
 
             return (
               <div
                 key={comment.id}
                 className="rounded-lg bg-muted/40 px-3 py-3"
               >
-                <p className="wrap-break-words text-sm leading-relaxed whitespace-pre-wrap">
-                  {comment.content}
-                </p>
+                {isEditing ? (
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void saveComment(comment.id);
+                    }}
+                    className="space-y-2"
+                  >
+                    <Textarea
+                      label="Editar comentário"
+                      hideLabel
+                      required
+                      maxLength={500}
+                      rows={2}
+                      value={editingContent}
+                      onChange={(event) =>
+                        setEditingContent(event.target.value)
+                      }
+                    />
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isUpdatingComment}
+                        onClick={() => {
+                          setEditingCommentId("");
+                          setEditingContent("");
+                        }}
+                      >
+                        Cancelar
+                      </Button>
+                      <Button
+                        type="submit"
+                        size="sm"
+                        disabled={
+                          isUpdatingComment || !editingContent.trim()
+                        }
+                      >
+                        {isUpdatingComment ? "Salvando..." : "Salvar"}
+                      </Button>
+                    </div>
+                  </form>
+                ) : (
+                  <p className="wrap-break-words text-sm leading-relaxed whitespace-pre-wrap">
+                    {comment.content}
+                  </p>
+                )}
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <time className="text-xs text-muted-foreground">
                     {new Date(comment.created_at).toLocaleString("pt-BR")}
                   </time>
 
-                  {canDelete && (
-                    <button
-                      type="button"
-                      disabled={isDeletingComment}
-                      onClick={() => void removeComment(comment.id)}
-                      className="text-xs font-medium text-destructive transition-opacity hover:opacity-70 disabled:opacity-50"
-                    >
-                      Excluir
-                    </button>
+                  {canManage && !isEditing && (
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        disabled={isUpdatingComment}
+                        onClick={() => {
+                          setEditingCommentId(comment.id);
+                          setEditingContent(comment.content);
+                        }}
+                        className="text-xs font-medium text-primary transition-opacity hover:opacity-70 disabled:opacity-50"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isDeletingComment}
+                        onClick={() => void removeComment(comment.id)}
+                        className="text-xs font-medium text-destructive transition-opacity hover:opacity-70 disabled:opacity-50"
+                      >
+                        Excluir
+                      </button>
+                    </div>
                   )}
                 </div>
               </div>

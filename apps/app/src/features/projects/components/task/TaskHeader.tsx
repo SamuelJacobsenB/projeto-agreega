@@ -17,6 +17,7 @@ import {
   type Task,
   type TaskStatus,
 } from "@/features/tasks";
+import { useStaffUsers } from "@/features/users";
 import { useToast } from "@/hooks";
 import { getApiError } from "@/lib";
 
@@ -35,6 +36,7 @@ export function TaskHeader({ task, stagePath, isStaff }: Props) {
 
   const { deleteTask, isPending: isDeletePending } = useDeleteTask();
   const { updateTask, isPending: isUpdatePending } = useUpdateTask();
+  const { staffUsers } = useStaffUsers(isStaff);
 
   const [editing, setEditing] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -43,6 +45,7 @@ export function TaskHeader({ task, stagePath, isStaff }: Props) {
   const [description, setDescription] = useState(task.description ?? "");
   const [status, setStatus] = useState<TaskStatus>(task.status);
   const [progress, setProgress] = useState(String(task.progress));
+  const [assignedTo, setAssignedTo] = useState(task.assigned_to ?? "");
 
   const currentStatus = workStatusConfig[task.status];
   const StatusIcon = currentStatus.icon;
@@ -54,6 +57,7 @@ export function TaskHeader({ task, stagePath, isStaff }: Props) {
     setDescription(task.description ?? "");
     setStatus(task.status);
     setProgress(String(task.progress));
+    setAssignedTo(task.assigned_to ?? "");
     setEditing(true);
   }
 
@@ -64,6 +68,7 @@ export function TaskHeader({ task, stagePath, isStaff }: Props) {
     setDescription(task.description ?? "");
     setStatus(task.status);
     setProgress(String(task.progress));
+    setAssignedTo(task.assigned_to ?? "");
     setEditing(false);
   }
 
@@ -90,6 +95,7 @@ export function TaskHeader({ task, stagePath, isStaff }: Props) {
           description: description.trim() || null,
           status,
           progress: numericProgress,
+          assigned_to: assignedTo || null,
         },
       });
 
@@ -181,6 +187,20 @@ export function TaskHeader({ task, stagePath, isStaff }: Props) {
               onChange={(event) => setTitle(event.target.value)}
               disabled={isUpdatePending}
             />
+
+            <Select
+              label="Responsável"
+              value={assignedTo}
+              onChange={(event) => setAssignedTo(event.target.value)}
+              disabled={isUpdatePending}
+            >
+              <option value="">Sem responsável</option>
+              {staffUsers.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.name}
+                </option>
+              ))}
+            </Select>
 
             <Textarea
               label="Descrição"

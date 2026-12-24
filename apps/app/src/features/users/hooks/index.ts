@@ -20,6 +20,16 @@ export function useUsers() {
   return { users: data?.data ?? [], ...query };
 }
 
+export function useStaffUsers(enabled = true) {
+  const { data, ...query } = useQuery({
+    queryKey: userQueryKeys.staff(),
+    queryFn: userService.listStaff,
+    enabled,
+  });
+
+  return { staffUsers: data?.data ?? [], ...query };
+}
+
 export function useUsersByClient(clientId: string) {
   const query = useQuery({
     queryKey: userQueryKeys.byClient(clientId),

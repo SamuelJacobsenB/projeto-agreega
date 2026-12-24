@@ -137,11 +137,11 @@ impl Repository {
             r#"
                 UPDATE stages
                 SET name = COALESCE($2, name),
-                    description = COALESCE($3, description),
-                    weight = COALESCE($4, weight),
-                    status = COALESCE($5, status),
-                    start_date = COALESCE($6, start_date),
-                    end_date = COALESCE($7, end_date),
+                    description = CASE WHEN $3 THEN $4 ELSE description END,
+                    weight = COALESCE($5, weight),
+                    status = COALESCE($6, status),
+                    start_date = CASE WHEN $7 THEN $8 ELSE start_date END,
+                    end_date = CASE WHEN $9 THEN $10 ELSE end_date END,
                     updated_at = NOW()
                 WHERE id = $1
                 RETURNING *
@@ -149,11 +149,26 @@ impl Repository {
         )
         .bind(id)
         .bind(&dto.name)
-        .bind(&dto.description)
+        .bind(dto.description.is_some())
+        .bind(
+            dto.description
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
         .bind(dto.weight)
         .bind(dto.status)
-        .bind(dto.start_date)
-        .bind(dto.end_date)
+        .bind(dto.start_date.is_some())
+        .bind(
+            dto.start_date
+                .as_ref()
+                .and_then(|value| value.as_ref().copied()),
+        )
+        .bind(dto.end_date.is_some())
+        .bind(
+            dto.end_date
+                .as_ref()
+                .and_then(|value| value.as_ref().copied()),
+        )
         .fetch_optional(&mut *transaction)
         .await
         .map_err(|_| AppError::Database("Falha ao atualizar estágio.".to_string()))?

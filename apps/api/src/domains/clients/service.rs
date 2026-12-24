@@ -78,7 +78,11 @@ impl Service {
         dto: &UpdateClientRequestDto,
         updated_by: Uuid,
     ) -> AppResult<Client> {
-        if let Some(cnpj) = &dto.cnpj {
+        if let Some(cnpj) = dto
+            .cnpj
+            .as_ref()
+            .and_then(|value| value.as_ref().map(String::as_str))
+        {
             if Repository::exists_by_cnpj(pool, cnpj, Some(id)).await? {
                 return Err(AppError::Conflict(
                     "Este CNPJ já foi cadastrado.".to_string(),
@@ -86,7 +90,11 @@ impl Service {
             }
         }
 
-        if let Some(email) = &dto.email {
+        if let Some(email) = dto
+            .email
+            .as_ref()
+            .and_then(|value| value.as_ref().map(String::as_str))
+        {
             if Repository::exists_by_email(pool, email, Some(id)).await? {
                 return Err(AppError::Conflict(
                     "Este e-mail já foi cadastrado.".to_string(),

@@ -71,9 +71,9 @@ impl Repository {
             r#"
                 UPDATE document_comments
                 SET content = COALESCE($2, content),
-                    page = COALESCE($3, page),
-                    position_x = COALESCE($4, position_x),
-                    position_y = COALESCE($5, position_y),
+                    page = CASE WHEN $3 THEN $4 ELSE page END,
+                    position_x = CASE WHEN $5 THEN $6 ELSE position_x END,
+                    position_y = CASE WHEN $7 THEN $8 ELSE position_y END,
                     updated_at = NOW()
                 WHERE id = $1
                 RETURNING *
@@ -81,9 +81,20 @@ impl Repository {
         )
         .bind(id)
         .bind(dto.content.as_deref())
-        .bind(dto.page)
-        .bind(dto.position_x)
-        .bind(dto.position_y)
+        .bind(dto.page.is_some())
+        .bind(dto.page.as_ref().and_then(|value| value.as_ref().copied()))
+        .bind(dto.position_x.is_some())
+        .bind(
+            dto.position_x
+                .as_ref()
+                .and_then(|value| value.as_ref().copied()),
+        )
+        .bind(dto.position_y.is_some())
+        .bind(
+            dto.position_y
+                .as_ref()
+                .and_then(|value| value.as_ref().copied()),
+        )
         .fetch_optional(pool)
         .await
         .map_err(|_| AppError::Database("Falha ao atualizar comentário nos dados.".to_string()))?

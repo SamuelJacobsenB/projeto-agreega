@@ -11,10 +11,8 @@ import { AcceptInvitationPage } from "@/features/invitations/pages";
 import type { UserRole } from "@/features/users";
 import { AppLayout, AuthLayout, LoadingPage } from "@/layouts";
 
-import {
-  ClientDetailsPage,
-  CreateClientFormPage,
-} from "@/features/clients/pages";
+import { ClientDetailsPage } from "@/features/clients/pages/ClientDetailsPage";
+import { CreateClientFormPage } from "@/features/clients/pages/CreateClientFormPage";
 import { ProtectedRoute, RoleRoute } from "./guards";
 import {
   AuditPage,

@@ -120,31 +120,56 @@ impl Repository {
         let project = sqlx::query_as::<_, Project>(
             r#"
             UPDATE projects
-            SET name = $1,
-                description = $2,
-                project_type = $3,
-                status = $4,
-                address = $5,
-                city = $6,
-                state = $7,
-                start_date = $8,
-                estimated_end_date = $9,
-                cover_file_id = $10,
+            SET name = COALESCE($1, name),
+                description = CASE WHEN $2 THEN $3 ELSE description END,
+                project_type = COALESCE($4, project_type),
+                status = COALESCE($5, status),
+                address = CASE WHEN $6 THEN $7 ELSE address END,
+                city = COALESCE($8, city),
+                state = COALESCE($9, state),
+                start_date = CASE WHEN $10 THEN $11 ELSE start_date END,
+                estimated_end_date = CASE WHEN $12 THEN $13 ELSE estimated_end_date END,
+                cover_file_id = CASE WHEN $14 THEN $15 ELSE cover_file_id END,
                 updated_at = NOW()
-            WHERE id = $11
+            WHERE id = $16
             RETURNING *
         "#,
         )
         .bind(&dto.name)
-        .bind(&dto.description)
+        .bind(dto.description.is_some())
+        .bind(
+            dto.description
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
         .bind(dto.project_type)
         .bind(dto.status)
-        .bind(&dto.address)
+        .bind(dto.address.is_some())
+        .bind(
+            dto.address
+                .as_ref()
+                .and_then(|value| value.as_ref().map(String::as_str)),
+        )
         .bind(&dto.city)
         .bind(&dto.state)
-        .bind(dto.start_date)
-        .bind(dto.estimated_end_date)
-        .bind(dto.cover_file_id)
+        .bind(dto.start_date.is_some())
+        .bind(
+            dto.start_date
+                .as_ref()
+                .and_then(|value| value.as_ref().copied()),
+        )
+        .bind(dto.estimated_end_date.is_some())
+        .bind(
+            dto.estimated_end_date
+                .as_ref()
+                .and_then(|value| value.as_ref().copied()),
+        )
+        .bind(dto.cover_file_id.is_some())
+        .bind(
+            dto.cover_file_id
+                .as_ref()
+                .and_then(|value| value.as_ref().copied()),
+        )
         .bind(id)
         .fetch_optional(&mut *transaction)
         .await

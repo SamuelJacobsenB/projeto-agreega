@@ -28,13 +28,16 @@ pub struct UpdateStageRequestDto {
     #[validate(custom(function = "crate::validation::validate_not_blank"))]
     pub name: Option<String>,
     #[validate(length(max = 1000, message = "Descrição não pode exceder 1000 caracteres."))]
-    pub description: Option<String>,
+    #[serde(default)]
+    pub description: Option<Option<String>>,
     #[validate(custom(function = "crate::validation::validate_positive_decimal"))]
     pub weight: Option<Decimal>,
     pub status: Option<StageStatus>,
 
-    pub start_date: Option<NaiveDate>,
-    pub end_date: Option<NaiveDate>,
+    #[serde(default)]
+    pub start_date: Option<Option<NaiveDate>>,
+    #[serde(default)]
+    pub end_date: Option<Option<NaiveDate>>,
 }
 
 #[derive(Deserialize, Serialize, Validate)]

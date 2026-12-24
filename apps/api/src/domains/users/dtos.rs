@@ -11,10 +11,12 @@ pub struct UpdateUserRequestDto {
     pub name: Option<String>,
 
     #[validate(custom(function = "crate::validation::validate_brazilian_phone"))]
-    pub phone: Option<String>,
+    #[serde(default)]
+    pub phone: Option<Option<String>>,
 
     #[validate(custom(function = "crate::validation::validate_cpf"))]
-    pub cpf: Option<String>,
+    #[serde(default)]
+    pub cpf: Option<Option<String>>,
 }
 
 #[derive(Debug, Deserialize, Serialize, sqlx::FromRow)]

@@ -1,3 +1,4 @@
+use std::env;
 use std::net::SocketAddr;
 
 use agreega_api::{
@@ -11,6 +12,9 @@ use tracing::Level;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     dotenvy::dotenv().ok();
+    if env::var("APP_ENV").as_deref() == Ok("dev") {
+        dotenvy::from_filename_override(".env.dev").ok();
+    }
 
     let (log_writer, _log_guard) = tracing_appender::non_blocking(std::io::stderr());
     tracing_subscriber::fmt()

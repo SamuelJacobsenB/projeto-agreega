@@ -11,6 +11,7 @@ import {
   LoadingFallback,
   Modal,
   PageHeader,
+  Select,
 } from "@/components";
 import {
   useCreateTask,
@@ -21,6 +22,7 @@ import {
 import { useToast } from "@/hooks";
 import { getApiError } from "@/lib";
 import { paths } from "@/routes/paths";
+import { useStaffUsers } from "@/features/users";
 
 import { normalizeProgress, workStatusConfig } from "../../utils";
 
@@ -37,9 +39,11 @@ export function StageTasksSection({ projectId, stageId, isStaff }: Props) {
 
   const { createTask, isPending: isCreateTaskPending } = useCreateTask();
   const { reorderTasks, isPending: isReordering } = useReorderTasks();
+  const { staffUsers } = useStaffUsers(isStaff);
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [taskTitle, setTaskTitle] = useState("");
+  const [assignedTo, setAssignedTo] = useState("");
 
   const [draggedTaskId, setDraggedTaskId] = useState("");
   const [dragOverTaskId, setDragOverTaskId] = useState("");
@@ -53,11 +57,13 @@ export function StageTasksSection({ projectId, stageId, isStaff }: Props) {
       weight: 1,
       progress: 0,
       status: "pending",
+      assigned_to: assignedTo || null,
     };
 
     try {
       await createTask(dto);
       setTaskTitle("");
+      setAssignedTo("");
       setIsCreateOpen(false);
       notify.success("Tarefa criada.");
     } catch (error) {
@@ -234,6 +240,7 @@ export function StageTasksSection({ projectId, stageId, isStaff }: Props) {
             if (isCreateTaskPending) return;
             setIsCreateOpen(false);
             setTaskTitle("");
+            setAssignedTo("");
           }}
         >
           <form onSubmit={handleCreateTask} className="flex flex-col gap-4">
@@ -250,6 +257,20 @@ export function StageTasksSection({ projectId, stageId, isStaff }: Props) {
               value={taskTitle}
               onChange={(event) => setTaskTitle(event.target.value)}
             />
+
+            <Select
+              label="Responsável"
+              value={assignedTo}
+              onChange={(event) => setAssignedTo(event.target.value)}
+              disabled={isCreateTaskPending}
+            >
+              <option value="">Sem responsável</option>
+              {staffUsers.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.name}
+                </option>
+              ))}
+            </Select>
 
             <Button
               type="submit"
