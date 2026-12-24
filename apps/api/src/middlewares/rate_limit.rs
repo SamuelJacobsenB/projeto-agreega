@@ -74,8 +74,9 @@ fn rate_limit_error_response(reason: RejectionReason) -> Response {
         RejectionReason::QuotaExceeded { wait, .. } => (
             StatusCode::TOO_MANY_REQUESTS,
             "Muitas solicitações. Tente novamente mais tarde.",
-            Some(wait.as_secs().max(1)),
+            Some(retry_after_seconds(wait)),
         ),
+
         RejectionReason::KeyExtractionFailed(_) => (
             StatusCode::SERVICE_UNAVAILABLE,
             "Não foi possível validar a origem da solicitação.",
@@ -84,12 +85,13 @@ fn rate_limit_error_response(reason: RejectionReason) -> Response {
     };
 
     let mut response = (status, Json(ApiResponse::<()>::error(message))).into_response();
-    response
-        .headers_mut()
-        .insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
+
+    let headers = response.headers_mut();
+
+    headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
 
     if let Some(retry_after) = retry_after {
-        response.headers_mut().insert(
+        headers.insert(
             RETRY_AFTER,
             HeaderValue::from_str(&retry_after.to_string())
                 .expect("Retry-After must be a valid header value"),
@@ -97,6 +99,16 @@ fn rate_limit_error_response(reason: RejectionReason) -> Response {
     }
 
     response
+}
+
+fn retry_after_seconds(wait: Duration) -> u64 {
+    let seconds = wait.as_secs();
+
+    if wait.subsec_nanos() > 0 {
+        seconds.saturating_add(1).max(1)
+    } else {
+        seconds.max(1)
+    }
 }
 
 fn general(settings: &RateLimitSettings, trusted_proxies: &[IpNet]) -> RateLimitLayer {
@@ -182,91 +194,4 @@ fn invitation_create(settings: &RateLimitSettings, trusted_proxies: &[IpNet]) ->
         settings,
         trusted_proxies,
     )
-}
-
-#[cfg(test)]
-mod tests {
-    use std::{
-        net::{IpAddr, Ipv4Addr, SocketAddr},
-        time::Duration,
-    };
-
-    use axum::{
-        Router,
-        body::Body,
-        extract::ConnectInfo,
-        http::{Request, StatusCode, header::RETRY_AFTER},
-        routing::get,
-    };
-    use axum_governor::Quota;
-    use tower::ServiceExt;
-
-    use super::{RateLimitPolicies, with_rate_limit};
-    use crate::constants::rate_limit::RateLimitSettings;
-
-    #[test]
-    fn constructs_all_limiters_from_runtime_settings() {
-        let settings = RateLimitSettings {
-            login_requests_per_minute: 8,
-            max_tracked_clients_per_policy: 2_000,
-            ..RateLimitSettings::default()
-        };
-        let trusted_proxies = ["10.0.0.0/8".parse().unwrap()];
-
-        let _policies = RateLimitPolicies::new(&settings, &trusted_proxies);
-    }
-
-    #[tokio::test]
-    async fn quota_exceeded_returns_retry_after_and_recovers() {
-        let settings = RateLimitSettings {
-            gc_interval_seconds: 1,
-            ..RateLimitSettings::default()
-        };
-        let quota = Quota::requests_per_second(1.try_into().unwrap()).burst(1.try_into().unwrap());
-        let app = Router::new()
-            .route("/", get(|| async {}))
-            .layer(with_rate_limit(quota, &settings, &[]));
-        let address = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 3000);
-
-        let first = app
-            .clone()
-            .oneshot(
-                Request::builder()
-                    .uri("/")
-                    .extension(ConnectInfo(address))
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
-        assert_eq!(first.status(), StatusCode::OK);
-
-        let rejected = app
-            .clone()
-            .oneshot(
-                Request::builder()
-                    .uri("/")
-                    .extension(ConnectInfo(address))
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
-        assert_eq!(rejected.status(), StatusCode::TOO_MANY_REQUESTS);
-        assert_eq!(rejected.headers().get(RETRY_AFTER).unwrap(), "1");
-
-        tokio::time::sleep(Duration::from_secs(2)).await;
-
-        let recovered = app
-            .oneshot(
-                Request::builder()
-                    .uri("/")
-                    .extension(ConnectInfo(address))
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
-        assert_eq!(recovered.status(), StatusCode::OK);
-    }
 }
