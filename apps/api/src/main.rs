@@ -6,7 +6,9 @@ use agreega_api::{
     config::Config,
     dev::{create_admin_user, seed_demo_data},
     infrastructure::{db::connection::create_pool, email::EmailService},
+    middlewares::no_index::prevent_indexing,
 };
+use axum::middleware;
 use tracing::Level;
 
 #[tokio::main]
@@ -42,7 +44,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         email_service,
     };
 
-    let app = create_router(state);
+    let app = create_router(state).layer(middleware::from_fn(prevent_indexing));
 
     let address = SocketAddr::from(([0, 0, 0, 0], port));
     let listener = tokio::net::TcpListener::bind(address).await?;

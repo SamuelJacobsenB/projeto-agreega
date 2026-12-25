@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://agreega.com.br/sitemap.xml
