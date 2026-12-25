@@ -3,8 +3,8 @@ use std::net::SocketAddr;
 
 use agreega_api::{
     app::{AppState, router::create_router},
+    commands::create_admin_user_interactive,
     config::Config,
-    dev::{create_admin_user, seed_demo_data},
     infrastructure::{db::connection::create_pool, email::EmailService},
     middlewares::no_index::prevent_indexing,
 };
@@ -14,11 +14,13 @@ use tracing::Level;
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     dotenvy::dotenv().ok();
+
     if env::var("APP_ENV").as_deref() == Ok("dev") {
         dotenvy::from_filename_override(".env.dev").ok();
     }
 
     let (log_writer, _log_guard) = tracing_appender::non_blocking(std::io::stderr());
+
     tracing_subscriber::fmt()
         .with_writer(log_writer)
         .with_ansi(false)
@@ -31,12 +33,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let pool = create_pool(&config.database_url).await?;
 
-    let email_service = EmailService::new(config.email_api_key.clone(), config.email_from.clone());
+    create_admin_user_interactive(&pool).await?;
 
-    if &config.app_env == "dev" {
-        create_admin_user(&pool).await?;
-        seed_demo_data(&pool).await?;
-    }
+    let email_service = EmailService::new(config.email_api_key.clone(), config.email_from.clone());
 
     let state = AppState {
         pool,
